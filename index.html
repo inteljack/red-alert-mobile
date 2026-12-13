@@ -133,7 +133,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.3 · 海豹游泳 · 高地坡道修復</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.4 · 礦源耗竭與寶石升級</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -364,7 +364,7 @@ function newGame(){
   const fields=[[2180,3920,18,'gold'],[920,3560,14,'gold'],[1600,2680,22,'gold'],[2520,2120,14,'gold'],
                 [940,1080,14,'gold'],[2480,3050,10,'gem'],[820,1750,9,'gem'],[2620,820,8,'gem']];
   for(const [fx,fy,n,kind] of fields)for(let i=0;i<n;i++)
-    G.ores.push({id:uid++,x:fx+rand(-130,130),y:fy+rand(-85,85),amount:rand(900,1600),max:1600,seed:Math.random()*9,kind});
+    G.ores.push({id:uid++,x:fx+rand(-130,130),y:fy+rand(-85,85),fx,fy,amount:rand(900,1600),max:1600,seed:Math.random()*9,kind,idleT:0,upgrade:0});
   for(let i=0;i<420;i++){const x=rand(50,W-50),y=rand(50,H-50);
     if(y>RIVER.y0-40&&y<RIVER.y1+40)continue;
     if(Math.hypot(x-1600,y-4160)>300&&Math.hypot(x-1600,y-760)>360)G.trees.push({x,y,s:rand(.9,1.8),seed:Math.random()*9});}
@@ -1024,8 +1024,8 @@ function updateHarvester(u,dt){
     u.mineTimer+=dt;u.angle+=Math.sin(G.t*7+u.id)*.01;
     if(Math.random()<dt*7)burst(u.x+rand(-16,16),u.y+rand(-8,12),2,'#ffd75e',55);
     if(u.mineTimer>2.4){
-      const got=ore?Math.min(500,ore.amount):500;
-      if(ore)ore.amount-=got;
+      const got=ore?Math.min(700,ore.amount):700;
+      if(ore){ore.amount-=got;ore.idleT=0;ore.upgrade=Math.max(0,ore.upgrade-.35);}
       u.load=got;u.loadValue=got*(ore&&ore.kind==='gem'?2.5:1);
       u.state='return';u.oreId=null;u.dest=null;u.path=null;
     }
@@ -1154,7 +1154,18 @@ function update(dt){
   G.floaters=G.floaters.filter(f=>f.t<1.6);
   G.shake=Math.max(0,G.shake-dt*26);
   if(G.t>=G.nextWave){enemyWave();G.nextWave=G.t+Math.max(42,DIFF[difficulty].wave-G.wave*4);}
-  for(const o of G.ores)if(o.amount<o.max)o.amount=Math.min(o.max,o.amount+dt*(o.kind==='gem'?2.2:5));
+  for(const o of G.ores){
+    o.idleT=(o.idleT||0)+dt;
+    if(o.amount<o.max&&o.idleT>45)o.amount=Math.min(o.max,o.amount+dt*(o.kind==='gem'?.35:.8));
+    if(o.kind==='gold'&&o.idleT>120&&o.amount>o.max*.75){
+      const centrality=clamp(1-Math.hypot(o.x-o.fx,o.y-o.fy)/190,0.12,1);
+      o.upgrade=(o.upgrade||0)+dt*centrality/150;
+      if(o.upgrade>=1){
+        o.kind='gem';o.amount=o.max;o.upgrade=0;
+        if(isExplored(o.x,o.y)){floater(o.x,o.y-44,'💎 金礦升級成寶石礦！','#7df9ff');burst(o.x,o.y,16,'#7df9ff',80);}
+      }
+    }
+  }
   // passive trickle so a broke player can recover a little
   if(hasBuilding('yard'))G.money+=dt*2;
   updateHUD();
@@ -1196,9 +1207,9 @@ function hpBar(e,w){
   ctx.fillStyle=pct>.55?'#57d95d':pct>.28?'#ffb703':'#ff5040';ctx.fillRect(e.x-w/2,y,w*pct,5);
 }
 function drawOre(o){
-  if(o.amount<=0)return;
+  if(o.amount<=30)return;
   const gem=o.kind==='gem';
-  const s=.55+.45*(o.amount/o.max);
+  const s=.22+.78*(o.amount/o.max);
   ctx.save();ctx.translate(o.x,o.y);ctx.scale(s,s);
   for(let i=0;i<5;i++){
     const a=o.seed+i*1.7,x=Math.cos(a)*17,y=Math.sin(a)*10,h=20+((o.seed*7+i*5)%16);
