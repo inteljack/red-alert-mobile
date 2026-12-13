@@ -59,6 +59,13 @@
   .big{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(#e8452a,#8f1808);color:#fff;font-size:20px;font-weight:900;letter-spacing:.2em;cursor:pointer;box-shadow:0 6px 0 #4d0d04,0 12px 24px #000a}
   .big:active{transform:translateY(3px);box-shadow:0 3px 0 #4d0d04}
   .tiny{font-size:11px!important;color:#bfae94!important}
+  .comic{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:12px 0 4px}
+  .comic figure{margin:0;background:#0d0a08;border:2px solid #c9962e;border-radius:10px;overflow:hidden}
+  .comic svg{display:block;width:100%;height:auto}
+  .comic figcaption{font-size:11px;line-height:1.4;padding:5px 6px;color:#f5e9d0;text-align:left}
+  .secttl{text-align:left;font-weight:900;color:#ffd75e;margin:14px 0 2px;font-size:14px;letter-spacing:.1em}
+  #storyText{text-align:left;background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px;padding:9px 11px}
+  .diff button small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:2px}
   .hidden{display:none!important}
   @media (max-height:560px){.how{display:none}.panel{padding:12px}.panel p{margin:4px}}
   @media (max-width:430px){#clock{display:none}.logo{font-size:14px}}
@@ -83,20 +90,50 @@
     <div class="overlay" id="startOverlay">
       <div class="panel">
         <h1>紅色警戒</h1><h2>手機懷舊版</h2>
-        <p>指揮官，敵軍基地就在地圖上方。部署<b>基地車</b>、蓋<b>發電廠</b>與<b>精煉廠</b>採礦賺錢，生產坦克、步兵、海豹部隊與譚雅，摧毀敵軍建造廠！</p>
-        <div class="how">
-          <div><b>👆 點部隊</b><br>再點地圖移動（交戰中也叫得回來），點敵人攻擊</div>
-          <div><b>🌫️ 地圖迷霧</b><br>派部隊探索，敵軍只在視野內出現</div>
-          <div><b>🏗️ 點建築卡</b><br>再點地圖決定位置</div>
-          <div><b>🚀 一鍵進攻</b><br>「全軍攻擊基地」最省事</div>
+        <div class="comic">
+          <figure>
+            <svg viewBox="0 0 120 86"><rect width="120" height="86" fill="#2b3a55"/><circle cx="96" cy="16" r="9" fill="#ffd75e"/><path d="M0 86 L34 40 L58 86 Z" fill="#3f5c33"/><path d="M44 86 L82 30 L120 86 Z" fill="#49683a"/><rect x="50" y="58" width="24" height="14" rx="3" fill="#8a4b16"/><rect x="58" y="48" width="10" height="12" fill="#5c5548"/><path d="M63 48 L63 34" stroke="#222" stroke-width="3"/><circle cx="63" cy="31" r="3.5" fill="#ff5040"/><path d="M8 22 q10 -8 20 0 M20 14 q10 -8 20 0" stroke="#dfe9f5" stroke-width="3" fill="none"/></svg>
+            <figcaption>① 戰雲密布：敵軍在北方集結，基地車奉命南下展開。</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 86"><rect width="120" height="86" fill="#7a2a12"/><path d="M0 86 L120 86 L120 62 L0 72 Z" fill="#3a2415"/><rect x="14" y="50" width="34" height="16" rx="4" fill="#2470c9"/><rect x="24" y="40" width="16" height="12" rx="3" fill="#144a87"/><path d="M40 46 L66 42" stroke="#161616" stroke-width="5"/><circle cx="96" cy="34" r="13" fill="#ffb703"/><path d="M96 14 L100 28 L114 30 L103 38 L107 52 L96 43 L85 52 L89 38 L78 30 L92 28 Z" fill="#fb8500"/></svg>
+            <figcaption>② 河谷防線告急：斷橋、斷崖與迷霧，考驗指揮官的調度。</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 86"><rect width="120" height="86" fill="#1d2b1d"/><path d="M0 86 L120 86 L120 66 L0 66 Z" fill="#2f4a2a"/><circle cx="34" cy="34" r="11" fill="#f0c297"/><path d="M23 30 a11 11 0 0 1 22 0 Z" fill="#8a4b16"/><rect x="24" y="45" width="20" height="24" rx="6" fill="#e8e3d5"/><path d="M44 52 L68 46" stroke="#161616" stroke-width="5"/><path d="M78 20 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#ffd75e"/><rect x="82" y="52" width="28" height="14" rx="4" fill="#c62f1d"/><path d="M82 58 L64 54" stroke="#161616" stroke-width="4"/></svg>
+            <figcaption>③ 英雄出擊：譚雅（或尤里）與全軍，摧毀敵軍建造廠！</figcaption>
+          </figure>
         </div>
+        <p id="storyText"></p>
+        <div class="secttl">🪖 選擇陣營</div>
+        <div class="diff" id="factionRow">
+          <button data-faction="allied" class="active">🔵 盟軍<small>譚雅 · 海豹 · 灰熊 · 光稜</small></button>
+          <button data-faction="soviet">🔴 蘇聯<small>尤里 · 恐怖份子 · 犀牛 · 天啟</small></button>
+        </div>
+        <div class="secttl">🗺️ 選擇場景</div>
+        <div class="diff" id="scenarioRow">
+          <button data-scenario="grass" class="active">🌿 河谷草原<small>河流 · 斷橋 · 高地</small></button>
+          <button data-scenario="snow">❄️ 雪原前線<small>冰河 · 雪松 · 寶石礦</small></button>
+        </div>
+        <div class="secttl">🎓 操作教學</div>
+        <div class="how">
+          <div><b>👆 點部隊 → 點地圖</b><br>移動（交戰中也叫得回來）；點敵人攻擊。拖曳移動鏡頭、雙指縮放，⬜ 切換框選。</div>
+          <div><b>🌫️ 迷霧探索</b><br>敵軍只在視野內出現；右上角小地圖可點按跳轉，🏠 回基地。</div>
+          <div><b>🏗️ 建設與生產</b><br>點建築卡再點地圖放置；點兵營/戰車工廠再點地圖設集合地 🚩。</div>
+          <div><b>🪖 步兵技巧</b><br>美國大兵/動員兵擊殺升級（新兵→二兵→上兵）；靜止時點「佈署」射程與攻擊上升並緩慢回血。</div>
+          <div><b>🚐 多功能步兵車</b><br>選步兵點步兵車上車，依兵種變形（工程師=維修車、譚雅=狙擊機槍、恐怖份子=汽車炸彈…）；選車點「下車」。</div>
+          <div><b>🔧 工程師</b><br>選工程師點敵軍建築可佔領（能生產敵方兵種）；點斷橋可修復通行。軍犬對步兵一擊必殺。</div>
+          <div><b>💎 礦源</b><br>寶石礦比金礦值錢；礦場會隨時間緩慢再生。採礦車自動採已探索的礦。</div>
+          <div><b>🚀 勝利條件</b><br>探索到敵軍基地後「全軍攻擊基地」，摧毀敵軍建造廠獲勝。</div>
+        </div>
+        <div class="secttl">⚔️ 難度</div>
         <div class="diff" id="diffRow">
           <button data-diff="easy">😊 簡單</button>
           <button data-diff="normal" class="active">⚔️ 正常</button>
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 迷霧大地圖版 v3 · 拖曳移動鏡頭 · 雙指縮放</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4 · 大地圖 · 迷霧 · 斷橋高地</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -112,6 +149,7 @@
     <button class="ctl" id="selectAllBtn">🎖️ 全選部隊</button>
     <button class="ctl primary" id="attackBaseBtn">🚀 全軍攻擊基地</button>
     <button class="ctl" id="retreatBtn">🏃 撤退</button>
+    <button class="ctl primary hidden" id="actionBtn">🪖 佈署</button>
     <button class="ctl" id="homeBtn">🏠 回基地</button>
     <button class="ctl" id="boxBtn">⬜ 框選</button>
     <button class="ctl" id="zoomOutBtn">➖</button>
@@ -130,7 +168,7 @@
 </div>
 <script>
 "use strict";
-const W=1600,H=2400;
+const W=3200,H=4800;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -146,15 +184,53 @@ const DEFS={
   factory:{kind:'building',name:'戰車工廠',icon:'🛡️',cost:2000,hp:950,w:118,h:86,power:-30,build:7,tab:'build',req:'power',desc:'生產車輛',sight:280},
   turret:{kind:'building',name:'機槍炮塔',icon:'🎯',cost:600,hp:700,w:56,h:56,power:-20,build:4,tab:'defense',req:'power',desc:'自動防禦',dmg:13,range:260,rate:.28,sight:320},
   pillbox:{kind:'building',name:'碉堡',icon:'🧱',cost:400,hp:900,w:64,h:54,power:-10,build:3,tab:'defense',req:'barracks',desc:'堅固火力點',dmg:9,range:225,rate:.22,sight:300},
-  gi:{kind:'unit',name:'步兵',icon:'🪖',cost:200,hp:130,speed:80,r:16,dmg:9,range:168,rate:.5,build:3,tab:'infantry',req:'barracks',desc:'便宜可靠',sight:240},
-  seal:{kind:'unit',name:'海豹部隊',icon:'🦭',cost:600,hp:230,speed:98,r:17,dmg:20,range:192,rate:.34,build:5,tab:'infantry',req:'barracks',desc:'精銳火力',sight:270},
-  tanya:{kind:'unit',name:'譚雅',icon:'⭐',cost:1000,hp:300,speed:108,r:18,dmg:34,range:205,rate:.3,build:7,tab:'infantry',req:'barracks',desc:'特種兵·炸建築',limit:1,buildingDmg:260,sight:290},
-  tank:{kind:'unit',name:'犀牛坦克',icon:'🛡️',cost:900,hp:560,speed:88,r:27,dmg:46,range:228,rate:1.15,build:7,tab:'vehicle',req:'factory',desc:'主力裝甲',splash:40,sight:280},
-  harvester:{kind:'unit',name:'採礦車',icon:'🚚',cost:1200,hp:760,speed:72,r:28,dmg:0,range:0,rate:1,build:8,tab:'vehicle',req:'factory',desc:'自動採礦',sight:240},
-  mcv:{kind:'unit',name:'基地車',icon:'🏗️',cost:0,hp:900,speed:76,r:33,dmg:0,range:0,rate:1,build:0,desc:'部署成建造廠',sight:350}
+  gi:{kind:'unit',name:'美國大兵',icon:'🪖',cost:200,hp:135,speed:86,r:16,dmg:9,range:168,rate:.5,build:3,tab:'infantry',req:'barracks',desc:'可佈署·會升級',sight:245},
+  seal:{kind:'unit',name:'海豹部隊',icon:'🦭',cost:600,hp:230,speed:104,r:17,dmg:20,range:192,rate:.34,build:5,tab:'infantry',req:'barracks',desc:'精銳火力',sight:270,faction:'allied'},
+  tanya:{kind:'unit',name:'譚雅',icon:'⭐',cost:1000,hp:320,speed:112,r:18,dmg:60,range:305,rate:.34,build:7,tab:'infantry',req:'barracks',desc:'英雄·遠射程',limit:1,buildingDmg:420,sight:340},
+  tank:{kind:'unit',name:'灰熊坦克',icon:'🛡️',cost:800,hp:520,speed:98,r:27,dmg:42,range:228,rate:1.1,build:6,tab:'vehicle',req:'factory',desc:'主力裝甲',splash:38,sight:280},
+  dog:{kind:'unit',name:'警犬',icon:'🐕',cost:200,hp:95,speed:158,r:15,dmg:999,range:40,rate:.7,build:3,tab:'infantry',req:'barracks',desc:'對步兵一擊必殺',sight:340,melee:true},
+  engineer:{kind:'unit',name:'工程師',icon:'🔧',cost:500,hp:110,speed:92,r:16,dmg:0,range:0,rate:1,build:4,tab:'infantry',req:'barracks',desc:'佔領建築·修橋',sight:245},
+  rocket:{kind:'unit',name:'火箭飛行兵',icon:'🚀',cost:600,hp:170,speed:128,r:16,dmg:24,range:205,rate:.6,build:5,tab:'infantry',req:'barracks',desc:'飛行斥侯',sight:330,faction:'allied',flying:true},
+  tesla:{kind:'unit',name:'磁爆步兵',icon:'⚡',cost:600,hp:190,speed:82,r:17,dmg:44,range:205,rate:1.05,build:5,tab:'infantry',req:'barracks',desc:'電弧連鎖',sight:260,faction:'soviet'},
+  ifv:{kind:'unit',name:'多功能步兵車',icon:'🚐',cost:700,hp:440,speed:112,r:26,dmg:13,range:215,rate:.3,build:5,tab:'vehicle',req:'factory',desc:'載步兵變形',sight:275},
+  prism:{kind:'unit',name:'光稜坦克',icon:'🔆',cost:1500,hp:420,speed:82,r:27,dmg:74,range:325,rate:2.1,build:8,tab:'vehicle',req:'factory',desc:'光束攻堅',splash:56,sight:310,faction:'allied'},
+  mirage:{kind:'unit',name:'幻象坦克',icon:'🌲',cost:1100,hp:480,speed:90,r:27,dmg:52,range:245,rate:1.3,build:7,tab:'vehicle',req:'factory',desc:'靜止擬態樹木',splash:30,sight:285,faction:'allied'},
+  apoc:{kind:'unit',name:'天啟坦克',icon:'☄️',cost:1750,hp:1150,speed:64,r:31,dmg:82,range:245,rate:1.6,build:9,tab:'vehicle',req:'factory',desc:'重型堡壘',splash:46,sight:285,faction:'soviet'},
+  harvester:{kind:'unit',name:'採礦車',icon:'🚚',cost:1200,hp:760,speed:78,r:28,dmg:0,range:0,rate:1,build:8,tab:'vehicle',req:'factory',desc:'自動採礦',sight:245},
+  mcv:{kind:'unit',name:'基地車',icon:'🏗️',cost:0,hp:900,speed:82,r:33,dmg:0,range:0,rate:1,build:0,desc:'部署成建造廠',sight:360}
 };
-const TAB_ITEMS={build:['power','refinery','barracks','factory'],infantry:['gi','seal','tanya'],vehicle:['tank','harvester'],defense:['turret','pillbox']};
-const DIFF={easy:{money:8000,wave:95,hp:.8,label:'簡單'},normal:{money:6500,wave:75,hp:1,label:'正常'},hard:{money:5500,wave:58,hp:1.25,label:'困難'}};
+const SOVIET_NAMES={gi:'動員兵',dog:'軍犬',seal:'恐怖份子',tanya:'尤里',tank:'犀牛坦克',ifv:'多功能步兵車',yard:'建造廠',power:'磁能反應爐',refinery:'礦石精煉廠',barracks:'兵營',factory:'戰車工廠'};
+const INFANTRY=new Set(['gi','seal','tanya','dog','engineer','rocket','tesla']);
+const HUMAN=new Set(['gi','seal','tanya','engineer','rocket','tesla']);
+function dispName(e){
+  if(!e)return '';
+  const f=e.faction||(e.team==='player'?playerFaction:enemyFaction());
+  if(f==='soviet'&&SOVIET_NAMES[e.type])return SOVIET_NAMES[e.type];
+  return DEFS[e.type].name;
+}
+function cardName(type,faction){
+  if(faction==='soviet'&&SOVIET_NAMES[type])return SOVIET_NAMES[type];
+  return DEFS[type].name;
+}
+let playerFaction='allied',scenario='grass';
+function enemyFaction(){return playerFaction==='allied'?'soviet':'allied';}
+function factionOf(team){return team==='player'?playerFaction:enemyFaction();}
+function tabItems(tab){
+  const own=playerFaction,other=enemyFaction();
+  const hasCaptured=G&&G.buildings.some(b=>b.team==='player'&&b.faction===other&&(b.type==='barracks'||b.type==='factory'));
+  if(tab==='build')return['power','refinery','barracks','factory'];
+  if(tab==='defense')return['turret','pillbox'];
+  if(tab==='infantry'){
+    let list=own==='allied'?['gi','dog','engineer','rocket','seal','tanya']:['gi','dog','engineer','tesla','seal','tanya'];
+    if(hasCaptured)list=list.concat(other==='allied'?['rocket','seal']:['tesla']);
+    return[...new Set(list)];
+  }
+  let list=own==='allied'?['tank','ifv','prism','mirage','harvester']:['tank','ifv','apoc','harvester'];
+  if(hasCaptured)list=list.concat(other==='allied'?['prism','mirage']:['apoc']);
+  return[...new Set(list)];
+}
+const TAB_ITEMS={build:['power','refinery','barracks','factory'],infantry:['gi','dog','engineer','seal','tanya'],vehicle:['tank','ifv','harvester'],defense:['turret','pillbox']};
+const DIFF={easy:{money:9000,wave:125,hp:.8,label:'簡單'},normal:{money:7500,wave:105,hp:1,label:'正常'},hard:{money:6200,wave:82,hp:1.25,label:'困難'}};
 
 let G=null, difficulty='normal', soundOn=true, audio=null;
 let view={scale:1,ox:0,oy:0,dw:0,dh:0};
@@ -188,31 +264,85 @@ function clampCam(){
 function centerCam(x,y){cam.x=x;cam.y=y;clampCam();}
 let terrain=null;
 
+const RIVER={y0:2320,y1:2520};
+const BRIDGES_DEF=[{x:820,w:190,intact:true},{x:2380,w:190,intact:false}];
+const PLATEAUS=[{x0:380,y0:1450,x1:1250,y1:2050,ramps:[{x:820,y:2050}]},
+                {x0:2050,y0:2750,x1:2920,y1:3400,ramps:[{x:2480,y:2750}]}];
+function elevAt(x,y){return PLATEAUS.some(pl=>x>pl.x0&&x<pl.x1&&y>pl.y0&&y<pl.y1)?1:0;}
+function onBridge(x,y){
+  if(!G||y<RIVER.y0-30||y>RIVER.y1+30)return false;
+  return G.bridges.some(b=>b.intact&&Math.abs(x-b.x)<b.w/2);
+}
+function terrainBlocked(x,y){
+  if(y>RIVER.y0&&y<RIVER.y1&&!onBridge(x,y))return true;
+  for(const pl of PLATEAUS){
+    const nearX=(Math.abs(x-pl.x0)<26||Math.abs(x-pl.x1)<26)&&y>pl.y0-26&&y<pl.y1+26;
+    const nearY=(Math.abs(y-pl.y0)<26||Math.abs(y-pl.y1)<26)&&x>pl.x0-26&&x<pl.x1+26;
+    if(nearX||nearY){
+      if(pl.ramps.some(r=>Math.hypot(x-r.x,y-r.y)<95))continue;
+      return true;
+    }
+  }
+  return false;
+}
 function makeTerrain(){
   terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
-  const c=terrain.getContext('2d');
-  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#49683a');g.addColorStop(.55,'#5d7a3d');g.addColorStop(1,'#3f5c33');
+  const c=terrain.getContext('2d'),snow=scenario==='snow';
+  const g=c.createLinearGradient(0,0,W,H);
+  if(snow){g.addColorStop(0,'#dfe9f2');g.addColorStop(.55,'#cddce9');g.addColorStop(1,'#e8f0f7');}
+  else{g.addColorStop(0,'#49683a');g.addColorStop(.55,'#5d7a3d');g.addColorStop(1,'#3f5c33');}
   c.fillStyle=g;c.fillRect(0,0,W,H);
-  for(let i=0;i<9000;i++){c.fillStyle=`rgba(${40+Math.random()*70|0},${80+Math.random()*70|0},30,${.12+Math.random()*.2})`;c.fillRect(Math.random()*W,Math.random()*H,rand(5,26),rand(2,8));}
-  for(let i=0;i<140;i++){c.fillStyle=`rgba(139,105,62,${rand(.1,.28)})`;c.beginPath();c.ellipse(Math.random()*W,Math.random()*H,rand(30,130),rand(14,56),Math.random()*3,0,7);c.fill();}
-  // river along the west side
-  const river=()=>{c.beginPath();c.moveTo(150,-40);c.bezierCurveTo(230,500,90,950,180,1400);c.bezierCurveTo(250,1750,120,2100,190,H+40);};
-  c.strokeStyle='#2d6f8e';c.lineWidth=76;c.lineCap='round';river();c.stroke();
-  c.strokeStyle='#4fa3c4';c.lineWidth=54;river();c.stroke();
-  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;
-  for(let i=0;i<60;i++){const y=rand(0,H),x=165+Math.sin(y/420)*42+rand(-16,16);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+rand(24,58));c.stroke();}
-  // main road player -> enemy
-  const road=()=>{c.beginPath();c.moveTo(800,2320);c.bezierCurveTo(620,1850,980,1400,760,950);c.bezierCurveTo(620,660,760,520,800,360);};
-  c.strokeStyle='#8a7a5c';c.lineWidth=74;road();c.stroke();
-  c.strokeStyle='#a08a64';c.lineWidth=58;road();c.stroke();
-  c.strokeStyle='rgba(255,240,190,.75)';c.lineWidth=5;c.setLineDash([34,30]);road();c.stroke();c.setLineDash([]);
-  // side roads to ore fields
-  c.strokeStyle='rgba(160,138,100,.55)';c.lineWidth=34;
-  c.beginPath();c.moveTo(800,2050);c.quadraticCurveTo(960,2000,1090,1960);c.stroke();
-  c.beginPath();c.moveTo(800,1250);c.quadraticCurveTo(1050,1180,1260,1060);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;
-  for(let x=0;x<=W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
-  for(let y=0;y<=H;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  for(let i=0;i<16000;i++){
+    c.fillStyle=snow?`rgba(${170+Math.random()*60|0},${195+Math.random()*45|0},225,${.15+Math.random()*.25})`
+                    :`rgba(${40+Math.random()*70|0},${80+Math.random()*70|0},30,${.12+Math.random()*.2})`;
+    c.fillRect(Math.random()*W,Math.random()*H,rand(5,28),rand(2,8));
+  }
+  for(let i=0;i<220;i++){
+    c.fillStyle=snow?`rgba(150,175,200,${rand(.12,.3)})`:`rgba(139,105,62,${rand(.1,.28)})`;
+    c.beginPath();c.ellipse(Math.random()*W,Math.random()*H,rand(35,170),rand(16,70),Math.random()*3,0,7);c.fill();
+  }
+  // high plateaus (cliffs) with shading
+  for(const pl of PLATEAUS){
+    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(pl.x0+14,pl.y0+22,pl.x1-pl.x0,pl.y1-pl.y0);
+    c.fillStyle=snow?'#eef4fa':'#6d8a48';c.fillRect(pl.x0,pl.y0,pl.x1-pl.x0,pl.y1-pl.y0);
+    c.strokeStyle=snow?'#8fa9c2':'#4a3a26';c.lineWidth=20;c.strokeRect(pl.x0,pl.y0,pl.x1-pl.x0,pl.y1-pl.y0);
+    c.strokeStyle=snow?'#ffffff':'#93b168';c.lineWidth=5;c.strokeRect(pl.x0+14,pl.y0+14,pl.x1-pl.x0-28,pl.y1-pl.y0-28);
+    for(const r of pl.ramps){
+      c.fillStyle=snow?'#c9d8e6':'#a08a64';
+      c.beginPath();c.ellipse(r.x,r.y,95,44,0,0,7);c.fill();
+    }
+    c.fillStyle=snow?'rgba(90,120,150,.8)':'rgba(255,240,190,.75)';
+    c.font='900 30px sans-serif';c.textAlign='center';
+    c.fillText('⛰️ 高地（射程加成）',(pl.x0+pl.x1)/2,pl.y0+52);
+  }
+  // main river across the middle
+  c.fillStyle=snow?'#9fc6de':'#2d6f8e';c.fillRect(0,RIVER.y0,W,RIVER.y1-RIVER.y0);
+  c.fillStyle=snow?'#c4e2f2':'#4fa3c4';c.fillRect(0,RIVER.y0+22,W,RIVER.y1-RIVER.y0-44);
+  c.strokeStyle=snow?'rgba(255,255,255,.8)':'rgba(255,255,255,.35)';c.lineWidth=4;
+  for(let i=0;i<130;i++){const x=rand(0,W),y=rand(RIVER.y0+16,RIVER.y1-16);
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+rand(30,80),y);c.stroke();}
+  c.fillStyle=snow?'#eef4fa':'#8a7a5c';c.fillRect(0,RIVER.y0-14,W,14);c.fillRect(0,RIVER.y1,W,14);
+  // streams
+  c.strokeStyle=snow?'#a9cde4':'#3d87a8';c.lineCap='round';
+  for(const [x0,y0,x1,y1,x2,y2] of [[300,700,700,1300,520,2250],[2900,900,2500,1600,2780,2250],[420,2750,760,3400,560,4400]]){
+    c.lineWidth=30;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2);c.stroke();
+    c.lineWidth=18;c.strokeStyle=snow?'#cfe8f7':'#5fb0d0';c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2);c.stroke();
+    c.strokeStyle=snow?'#a9cde4':'#3d87a8';
+  }
+  // roads south -> bridges -> north
+  const road=(pts)=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2,yc=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);}
+    c.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);};
+  const roads=[[[1600,4620],[1300,3950],[900,3250],[820,2420],[900,1650],[1300,1050],[1600,760]],
+               [[1600,4620],[2050,3900],[2380,3200],[2380,2420],[2300,1700],[1950,1100],[1600,760]]];
+  for(const r of roads){
+    c.strokeStyle=snow?'#b9c9d8':'#8a7a5c';c.lineWidth=76;road(r);c.stroke();
+    c.strokeStyle=snow?'#d3e0ec':'#a08a64';c.lineWidth=60;road(r);c.stroke();
+    c.strokeStyle='rgba(255,240,190,.7)';c.lineWidth=5;c.setLineDash([36,32]);road(r);c.stroke();c.setLineDash([]);
+  }
+  c.strokeStyle=snow?'rgba(90,120,150,.12)':'rgba(0,0,0,.07)';c.lineWidth=1;
+  for(let x=0;x<=W;x+=70){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+  for(let y=0;y<=H;y+=70){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
 }
 makeTerrain();
 
@@ -221,45 +351,51 @@ function newGame(){
   const d=DIFF[difficulty];
   G={t:0,money:d.money,started:false,over:false,paused:false,wave:0,nextWave:d.wave,kills:0,earned:0,
      buildings:[],units:[],bullets:[],particles:[],floaters:[],selected:new Set(),placing:null,queue:[],tab:'build',
-     ores:[],trees:[],msgTimer:0,shake:0,objective:0};
+     ores:[],trees:[],msgTimer:0,shake:0,objective:0,bridges:BRIDGES_DEF.map(b=>({...b}))};
   fogExplored=new Uint8Array(FCOLS*FROWS);fogVisible=new Uint8Array(FCOLS*FROWS);
-  cam={x:800,y:2050,zoom:1};
-  // ore fields: near player, west, center (rich), east, enemy
-  const fields=[[1090,1960,18],[460,1780,14],[800,1250,26],[1260,1060,14],[470,540,14]];
-  for(const [fx,fy,n] of fields)for(let i=0;i<n;i++)G.ores.push({id:uid++,x:fx+rand(-105,105),y:fy+rand(-70,70),amount:rand(900,1600),max:1600,seed:Math.random()*9});
-  for(let i=0;i<210;i++){const x=rand(40,W-40),y=rand(40,H-40);
-    if(x>280&&Math.hypot(x-800,y-2080)>240&&Math.hypot(x-800,y-420)>300)G.trees.push({x,y,s:rand(.9,1.7),seed:Math.random()*9});}
+  cam={x:1600,y:4100,zoom:1};
+  makeTerrain();
+  // ore fields: gold + gems (gem = 2.5x value), fields regrow slowly
+  const fields=[[2180,3920,18,'gold'],[920,3560,14,'gold'],[1600,2680,22,'gold'],[2520,2120,14,'gold'],
+                [940,1080,14,'gold'],[2480,3050,10,'gem'],[820,1750,9,'gem'],[2620,820,8,'gem']];
+  for(const [fx,fy,n,kind] of fields)for(let i=0;i<n;i++)
+    G.ores.push({id:uid++,x:fx+rand(-130,130),y:fy+rand(-85,85),amount:rand(900,1600),max:1600,seed:Math.random()*9,kind});
+  for(let i=0;i<420;i++){const x=rand(50,W-50),y=rand(50,H-50);
+    if(y>RIVER.y0-40&&y<RIVER.y1+40)continue;
+    if(Math.hypot(x-1600,y-4160)>300&&Math.hypot(x-1600,y-760)>360)G.trees.push({x,y,s:rand(.9,1.8),seed:Math.random()*9});}
   // player start (south)
-  addUnit('mcv','player',800,2080);
-  addUnit('gi','player',905,2020);addUnit('gi','player',930,2100);addUnit('gi','player',880,2160);
-  addUnit('tank','player',960,2180);
+  addUnit('mcv','player',1600,4160);
+  addUnit('gi','player',1740,4080);addUnit('gi','player',1770,4180);addUnit('gi','player',1710,4260);
+  addUnit('dog','player',1500,4280);
+  addUnit('tank','player',1840,4280);
   // enemy base (north)
-  addBuilding('yard','enemy',800,330,true);
-  addBuilding('power','enemy',560,240,true);
-  addBuilding('refinery','enemy',820,560,true);
-  addBuilding('barracks','enemy',1060,520,true);
-  addBuilding('factory','enemy',560,470,true);
-  addBuilding('turret','enemy',540,700,true);
-  addBuilding('turret','enemy',1080,300,true);
-  addUnit('gi','enemy',700,770);addUnit('gi','enemy',885,800);addUnit('gi','enemy',615,730);
-  addUnit('tank','enemy',800,870);addUnit('tank','enemy',640,910);
-  addUnit('harvester','enemy',715,625);
+  addBuilding('yard','enemy',1600,660,true);
+  addBuilding('power','enemy',1180,500,true);
+  addBuilding('refinery','enemy',1640,1020,true);
+  addBuilding('barracks','enemy',2060,980,true);
+  addBuilding('factory','enemy',1160,920,true);
+  addBuilding('turret','enemy',1120,1300,true);
+  addBuilding('turret','enemy',2080,560,true);
+  addUnit('gi','enemy',1420,1400);addUnit('gi','enemy',1760,1440);addUnit('gi','enemy',1280,1340);
+  addUnit('dog','enemy',1600,1500);
+  addUnit('tank','enemy',1600,1560);addUnit('tank','enemy',1320,1640);
+  addUnit('harvester','enemy',1480,1140);
   for(const u of G.units)if(u.team==='enemy'&&u.type!=='harvester'){u.guard={x:u.x,y:u.y};}
   updateFog();
   updateHUD();renderBuildBar();updateObjective();
 }
 function addBuilding(type,team,x,y,instant=false){
   const def=DEFS[type];
-  const b={id:uid++,type,team,x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
+  const b={id:uid++,type,team,faction:factionOf(team),x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
            w:def.w,h:def.h,cool:0,angle:-Math.PI/2,construct:instant?0:def.build,constructMax:def.build||1,flash:0,
            rally:{x:clamp(x,30,W-30),y:clamp(y+def.h/2+100,30,H-30)}};
   G.buildings.push(b);return b;
 }
 function addUnit(type,team,x,y){
   const def=DEFS[type];
-  const u={id:uid++,type,team,x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
+  const u={id:uid++,type,team,faction:factionOf(team),x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
            angle:team==='player'?-0.6:2.4,turret:team==='player'?-0.6:2.4,cool:rand(0,.3),dest:null,targetId:null,attackMove:false,
-           guard:null,retreat:false,path:null,stuckT:0,lastX:x,lastY:y,state:'idle',load:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9};
+           guard:null,retreat:false,path:null,stuckT:0,lastX:x,lastY:y,state:'idle',load:0,loadValue:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9,kills:0,rank:0,deployed:false,passenger:null,passengerType:null,captureId:null,bridgeIdx:null,boardId:null,controlledBy:null,stillT:0};
   G.units.push(u);return u;
 }
 function byId(id){return G.units.find(u=>u.id===id)||G.buildings.find(b=>b.id===id)||null;}
@@ -289,10 +425,16 @@ function updateHUD(){
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
   $('deployBtn').classList.toggle('hidden',!mcv||G.over);
   const sel=[...G.selected].map(byId).filter(Boolean);
+  const selGI=sel.filter(e=>e.type==='gi');
+  const selIFV=sel.length===1&&sel[0].type==='ifv'&&sel[0].passenger?sel[0]:null;
+  const ab=$('actionBtn');
+  if(selIFV){ab.classList.remove('hidden');ab.textContent='🚪 下車';}
+  else if(selGI.length){ab.classList.remove('hidden');ab.textContent=selGI.every(u=>u.deployed)?'🪖 解除佈署':'🪖 佈署';}
+  else ab.classList.add('hidden');
   const selB=sel.length===1&&isBuilding(sel[0])&&(sel[0].type==='barracks'||sel[0].type==='factory')?sel[0]:null;
   $('selInfo').textContent=G.placing?`🏗️ 點地圖放置「${DEFS[G.placing].name}」（點卡片取消）`
-    :selB?`🚩 「${DEFS[selB.type].name}」已選取：點地圖設定部隊集合地`
-    :sel.length?`已選 ${sel.length} 個單位：${sel.slice(0,3).map(e=>DEFS[e.type].name).join('、')}${sel.length>3?'…':''} · 點地圖移動 / 點敵人攻擊`
+    :selB?`🚩 「${dispName(selB)}」已選取：點地圖設定部隊集合地`
+    :sel.length?`已選 ${sel.length} 個單位：${sel.slice(0,3).map(e=>dispName(e)).join('、')}${sel.length>3?'…':''} · 點地圖移動 / 點敵人攻擊`
     :'點選部隊，再點地圖移動；點敵人攻擊';
 }
 function updateObjective(){
@@ -303,13 +445,16 @@ function updateObjective(){
   else if(!hasBuilding('refinery'))text='蓋精煉廠，採礦車會自動賺錢 ⛏️';
   else if(!hasBuilding('barracks')&&!hasBuilding('factory'))text='蓋兵營或戰車工廠，開始組軍';
   else if(G.units.filter(u=>u.team==='player'&&DEFS[u.type].dmg>0).length<8)text='生產部隊（坦克＋海豹＋譚雅），守住敵軍波次';
-  else if(!isExplored(800,330))text='派部隊向北探索迷霧，找出敵軍基地 🧭';
+  else if(!isExplored(1600,660))text='派部隊向北探索迷霧，過河找出敵軍基地 🧭';
   else text='全軍進攻！摧毀敵軍建造廠 🚀';
   $('objText').textContent=text;
 }
 function reqText(type){
   const def=DEFS[type];
   if(def.limit&&countType(type)>=def.limit)return '已達上限';
+  if(def.faction&&def.faction!==playerFaction&&
+     !G.buildings.some(b=>b.team==='player'&&b.faction===def.faction&&b.type===(def.tab==='infantry'?'barracks':'factory')&&b.construct<=0))
+    return '需要佔領敵方'+(def.tab==='infantry'?'兵營':'戰車工廠');
   if(def.req&&!hasBuilding(def.req))return '需要'+DEFS[def.req].name;
   if(def.kind==='building'&&!hasBuilding('yard'))return '先部署基地車';
   if(G.money<def.cost)return '資金不足';
@@ -317,12 +462,12 @@ function reqText(type){
 }
 function renderBuildBar(){
   const bar=$('buildBar');bar.innerHTML='';
-  for(const type of TAB_ITEMS[G.tab]){
+  for(const type of tabItems(G.tab)){
     const def=DEFS[type],req=reqText(type);
     const queued=G.queue.filter(q=>q.type===type).length;
     const btn=document.createElement('button');
     btn.className='card'+(req?' locked':'')+(G.placing===type?' placing':'');
-    btn.innerHTML=`<div class="icon">${def.icon}</div><div class="name">${def.name}</div><div class="cost">💰${def.cost}</div>`+
+    btn.innerHTML=`<div class="icon">${def.icon}</div><div class="name">${cardName(type,def.faction||playerFaction)}</div><div class="cost">💰${def.cost}</div>`+
       (queued?`<div class="count">${queued}</div>`:'')+(req?`<div class="req">${req}</div>`:`<div class="req" style="color:#cfe8ff">${def.desc}</div>`)+
       `<div class="prog"></div>`;
     btn.onclick=()=>onCard(type);
@@ -335,13 +480,13 @@ function onCard(type){
   initAudio();
   const def=DEFS[type],req=reqText(type);
   if(G.placing===type){G.placing=null;updateHUD();renderBuildBar();return;}
-  if(req){eva('⚠️ '+req+'：'+def.name,true);beep(180,.12,'square',.05);return;}
+  if(req){eva('⚠️ '+req+'：'+cardName(type,def.faction||playerFaction),true);beep(180,.12,'square',.05);return;}
   if(def.kind==='building'){
     G.placing=type;eva(`🏗️ 點地圖放置「${def.name}」`);updateHUD();renderBuildBar();
   }else{
     G.money-=def.cost;
     G.queue.push({type,t:def.build,max:def.build});
-    eva(`🛠️ 正在生產「${def.name}」`);
+    eva(`🛠️ 正在生產「${cardName(type,def.faction||playerFaction)}」`);
     beep(660,.08,'sine',.04);
     updateHUD();renderBuildBar();
   }
@@ -376,6 +521,7 @@ function selectUnits(list){G.selected=new Set(list.map(u=>u.id));updateHUD();}
 function orderMove(units,x,y,attackMove=true,target=null){
   units.forEach((u,i)=>{
     if(u.type==='harvester')return;
+    u.deployed=false;u.captureId=null;u.bridgeIdx=null;u.boardId=null;
     const a=(i/Math.max(1,units.length))*Math.PI*2,off=units.length>1?Math.min(70,18+units.length*4):0;
     setDest(u,clamp(x+Math.cos(a)*off,24,W-24),clamp(y+Math.sin(a)*off,24,H-24));
     u.attackMove=attackMove;u.targetId=target?target.id:null;u.guard=null;u.retreat=!attackMove&&!target;
@@ -411,7 +557,7 @@ $('retreatBtn').onclick=()=>{
   if(!units.length){eva('⚠️ 還沒有部隊可以撤退',true);return;}
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
-  const home=yard||mcv||{x:800,y:2080};
+  const home=yard||mcv||{x:1600,y:4160};
   selectUnits(units);
   orderMove(units,home.x+40,home.y-70,false,null);
   eva(`🏃 ${units.length} 個單位撤回基地！`);
@@ -424,10 +570,25 @@ $('fullBtn').onclick=()=>{
 };
 $('pauseBtn').onclick=e=>{G.paused=!G.paused;e.target.textContent=G.paused?'▶️':'⏸️';eva(G.paused?'⏸️ 已暫停':'▶️ 繼續作戰');};
 $('soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊':'🔇';if(soundOn){initAudio();beep(880,.08);}};
+$('actionBtn').onclick=()=>{
+  const sel=[...G.selected].map(byId).filter(Boolean);
+  const ifv=sel.length===1&&sel[0].type==='ifv'&&sel[0].passenger?sel[0]:null;
+  if(ifv){
+    const ps=ifv.passenger;ps.x=ifv.x+46;ps.y=ifv.y+26;ps.dest=null;ps.path=null;
+    G.units.push(ps);ifv.passenger=null;ifv.passengerType=null;
+    selectUnits([ps]);eva(`🚪 「${dispName(ps)}」已下車`);beep(660,.09,'sine',.045);updateHUD();return;
+  }
+  const gis=sel.filter(e=>e.type==='gi');
+  if(!gis.length)return;
+  const target=!gis.every(u=>u.deployed);
+  for(const u of gis){u.deployed=target;if(target){u.dest=null;u.path=null;}}
+  eva(target?'🪖 已佈署：射程與攻擊上升，緩慢回血（不能移動）':'🪖 已解除佈署');
+  beep(target?520:700,.09,'sine',.045);updateHUD();
+};
 $('homeBtn').onclick=()=>{
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
-  const home=yard||mcv||{x:800,y:2080};
+  const home=yard||mcv||{x:1600,y:4160};
   centerCam(home.x,home.y);eva('🏠 鏡頭回到基地');
 };
 $('boxBtn').onclick=e=>{
@@ -442,13 +603,13 @@ $('zoomOutBtn').onclick=()=>{cam.zoom=clamp(cam.zoom/1.25,.55,2);clampCam();};
 function canPlace(type,x,y){
   const def=DEFS[type];
   if(x<def.w/2+8||x>W-def.w/2-8||y<def.h/2+8||y>H-def.h/2-8)return '超出地圖';
-  const nearOwn=G.buildings.some(b=>b.team==='player'&&Math.hypot(b.x-x,b.y-y)<400);
+  const nearOwn=G.buildings.some(b=>b.team==='player'&&Math.hypot(b.x-x,b.y-y)<460);
   if(!nearOwn)return '要蓋在自己基地附近';
   for(const b of G.buildings){
     if(Math.abs(b.x-x)<(b.w+def.w)/2+10&&Math.abs(b.y-y)<(b.h+def.h)/2+10)return '位置被建築擋住';
   }
   for(const o of G.ores)if(o.amount>0&&Math.hypot(o.x-x,o.y-y)<24)return '不能蓋在礦區上';
-  if(x<265)return '不能蓋在河裡';
+  if(terrainBlocked(x,y))return '不能蓋在河裡/斷崖邊';
   return '';
 }
 function placeBuilding(type,x,y){
@@ -465,13 +626,16 @@ function placeBuilding(type,x,y){
 function spawnProduced(type){
   const def=DEFS[type];
   const srcType=def.tab==='infantry'?'barracks':'factory';
-  const src=G.buildings.find(b=>b.team==='player'&&b.type===srcType&&b.construct<=0)||G.buildings.find(b=>b.team==='player'&&b.type==='yard');
+  const src=G.buildings.find(b=>b.team==='player'&&b.type===srcType&&b.construct<=0&&(!def.faction||b.faction===def.faction))
+        ||G.buildings.find(b=>b.team==='player'&&b.type===srcType&&b.construct<=0)
+        ||G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   if(!src){G.money+=def.cost;eva('⚠️ 生產建築被摧毀，已退款',true);return;}
   const u=addUnit(type,'player',src.x+rand(-18,18),src.y+src.h/2+28);
+  u.faction=src.faction||playerFaction;
   const rally=src.rally||{x:src.x,y:src.y+src.h/2+100};
   if(type!=='harvester')setDest(u,clamp(rally.x+rand(-26,26),26,W-26),clamp(rally.y+rand(-20,20),26,H-26));
   burst(u.x,u.y,10,'#57c8ff');
-  eva(type==='tanya'?'⭐ 譚雅就緒！她能炸毀建築':`✅ 「${def.name}」就緒`);
+  eva(type==='tanya'?(u.faction==='soviet'?'🔮 尤里就緒！可心靈控制敵軍':'⭐ 譚雅就緒！遠射程、一槍一個步兵'):`✅ 「${dispName(u)}」就緒`);
   beep(784,.1,'sine',.045);setTimeout(()=>beep(1046,.12,'sine',.04),90);
   updateObjective();
 }
@@ -495,50 +659,120 @@ function floater(x,y,text,color='#ffd75e'){G.floaters.push({x,y,text,color,t:0})
 
 // ---------- Combat / AI ----------
 function enemiesOf(team){return [...G.units,...G.buildings].filter(e=>e.team!==team&&e.hp>0);}
+function canAttack(e,o){
+  if(e.type==='dog')return HUMAN.has(o.type);
+  if(e.type==='engineer'||e.type==='harvester'||e.type==='mcv')return false;
+  if(e.type==='tanya'&&e.faction==='soviet')return !isBuilding(o)&&o.type!=='tanya';
+  if(e.type==='ifv'&&e.passengerType==='engineer')return false;
+  return true;
+}
 function nearestEnemy(e,maxRange){
   let best=null,bd=maxRange;
   for(const o of enemiesOf(e.team)){
     if(isBuilding(o)&&o.construct>0&&o.team==='player')continue;
+    if(!canAttack(e,o))continue;
+    if(o.type==='mirage'&&o.stillT>3&&dist(e,o)>150)continue;
     const d=dist(e,o)-radius(o);
     if(d<bd){bd=d;best=o;}
   }
   return best;
 }
+function rankDmgMul(u){return u&&u.type==='gi'?1+u.rank*.16:1;}
+function effRange(u){
+  let r=DEFS[u.type].range;
+  if(u.type==='gi'&&u.deployed)r+=52;
+  if(u.type==='ifv'&&(u.passengerType==='seal'||u.passengerType==='tanya'))r=295;
+  if(u.type==='ifv'&&u.passengerType==='tesla')r=235;
+  if(u.type==='ifv'&&u.passengerType==='rocket')r=255;
+  return r;
+}
 function damage(target,amount,source){
   if(!target||target.hp<=0)return;
+  if(target.type==='gi'&&target.rank)amount*=1-target.rank*.11;
+  if(target.type==='gi'&&target.deployed)amount*=.85;
   target.hp-=amount;target.flash=.12;
   if(target.hp<=0)kill(target,source);
 }
 function kill(e,source){
+  if(source&&source.type==='gi'&&e.team!==source.team){
+    source.kills++;
+    const nr=source.kills>=7?2:source.kills>=3?1:0;
+    if(nr>source.rank){source.rank=nr;burst(source.x,source.y-16,10,'#ffd75e',70);}
+  }
+  if(e.type==='tanya'&&e.faction==='soviet'){
+    for(const u of G.units)if(u.controlledBy===e.id){u.team=u.origTeam||'enemy';u.faction=factionOf(u.team);u.controlledBy=null;u.targetId=null;u.dest=null;}
+  }
+  if(e.type==='ifv'&&e.passenger){
+    const ps=e.passenger;ps.x=e.x+34;ps.y=e.y+20;ps.hp=Math.max(1,ps.hp*.5);G.units.push(ps);e.passenger=null;e.passengerType=null;
+  }
   explosion(e.x,e.y,isBuilding(e));
   if(e.team==='enemy'){G.kills++;const bounty=isBuilding(e)?300:60;G.money+=bounty;floater(e.x,e.y-30,'+$'+bounty);}
   if(isBuilding(e)){
-    eva(e.team==='player'?`💥 我方「${DEFS[e.type].name}」被摧毀！`:`💥 敵軍「${DEFS[e.type].name}」被摧毀！`,e.team==='player');
+    eva(e.team==='player'?`💥 我方「${dispName(e)}」被摧毀！`:`💥 敵軍「${dispName(e)}」被摧毀！`,e.team==='player');
     if(e.type==='yard')endGame(e.team==='enemy');
     if(e.team==='player'){renderBuildBar();updateObjective();}
   }else if(e.type==='mcv'&&e.team==='player'){
     endGame(false,'基地車被摧毀，任務失敗。');
   }else if(e.type==='tanya'){
-    eva('💔 譚雅陣亡…可以重新訓練她',true);
+    eva(e.faction==='soviet'?'💔 尤里陣亡，被控制的敵軍恢復了':'💔 譚雅陣亡…可以重新訓練她',true);
   }
   G.selected.delete(e.id);
 }
 function fire(shooter,target){
   const def=DEFS[shooter.type];
-  const isShell=shooter.type==='tank';
-  const sx=shooter.x+Math.cos(shooter.turret??shooter.angle)*(isBuilding(shooter)?24:16);
-  const sy=shooter.y+Math.sin(shooter.turret??shooter.angle)*(isBuilding(shooter)?24:16)-6;
-  let dmg=def.dmg;
+  // Yuri mind control
+  if(shooter.type==='tanya'&&shooter.faction==='soviet'){
+    const mine=G.units.filter(u=>u.controlledBy===shooter.id).length;
+    if(mine>=3){eva('🔮 尤里最多同時控制 3 個敵軍',true);return;}
+    target.origTeam=target.team;target.team=shooter.team;target.faction=shooter.faction;
+    target.controlledBy=shooter.id;target.targetId=null;target.dest=null;target.path=null;target.guard=null;target.attackMove=false;
+    for(let i=0;i<14;i++)G.particles.push({x:shooter.x+(target.x-shooter.x)*i/14,y:shooter.y-14+(target.y-shooter.y)*i/14,vx:0,vy:-12,t:0,max:.6,r:5,color:'#c77dff',kind:'spark'});
+    floater(target.x,target.y-40,'🔮 被控制！','#e0aaff');
+    if(shooter.team==='player')eva(`🔮 尤里控制了敵軍「${dispName(target)}」，可全地圖操控！`);
+    beep(220,.35,'sine',.06,660);
+    return;
+  }
+  // terrorist / IFV car bomb
+  if((shooter.type==='seal'&&shooter.faction==='soviet')||(shooter.type==='ifv'&&shooter.passengerType==='seal'&&shooter.faction==='soviet')){
+    explosion(shooter.x,shooter.y,true);
+    for(const e of [...G.units,...G.buildings])if(e.team!==shooter.team&&dist(e,shooter)<105+radius(e)*.4)damage(e,340,shooter);
+    shooter.hp=0;kill(shooter,null);
+    return;
+  }
+  // dog melee
+  if(shooter.type==='dog'){
+    burst(target.x,target.y,8,'#ff8a7a',90);
+    beep(160,.09,'square',.04,-60);
+    damage(target,9999,shooter);
+    return;
+  }
+  const isShell=['tank','prism','mirage','apoc'].includes(shooter.type);
+  const sx=shooter.x+Math.cos(shooter.turret??shooter.angle)*(isBuilding(shooter)?26:18);
+  const sy=shooter.y+Math.sin(shooter.turret??shooter.angle)*(isBuilding(shooter)?26:18)-6;
+  let dmg=def.dmg*rankDmgMul(shooter);
+  if(shooter.type==='gi'&&shooter.deployed)dmg*=1.4;
+  if(elevAt(shooter.x,shooter.y)>elevAt(target.x,target.y))dmg*=1.18;
   if(shooter.type==='tanya'&&isBuilding(target))dmg=def.buildingDmg;
+  else if(shooter.type==='tanya'&&HUMAN.has(target.type))dmg=9999;
   if(shooter.type==='seal'&&!isBuilding(target))dmg=def.dmg*1.35;
-  G.bullets.push({x:sx,y:sy,targetId:target.id,tx:target.x,ty:target.y,speed:isShell?430:620,dmg,splash:def.splash||0,team:shooter.team,shell:isShell,t:0});
+  let splash=def.splash||0;
+  if(shooter.type==='ifv'){
+    if(shooter.passengerType==='seal'||shooter.passengerType==='tanya')dmg=HUMAN.has(target.type)?9999:26;
+    else if(shooter.passengerType==='tesla'){dmg=58;}
+    else if(shooter.passengerType==='rocket'){dmg=44;splash=30;}
+    else if(shooter.passengerType==='gi')dmg=17;
+  }
+  G.bullets.push({x:sx,y:sy,targetId:target.id,tx:target.x,ty:target.y,speed:isShell?460:660,dmg,splash,team:shooter.team,shell:isShell,t:0,sourceId:shooter.id,
+    color:shooter.type==='prism'?'#7df9ff':shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')?'#ffe45e':null,
+    chain:shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')});
   burst(sx,sy,isShell?7:2,'#ffd75e',70);
   beep(isShell?110:rand(900,1300),isShell?.22:.05,isShell?'sawtooth':'square',isShell?.07:.018,isShell?-60:-500);
 }
 // ---------- Pathfinding (grid A* around buildings) ----------
-const CELL=41,COLS=Math.ceil(W/CELL),ROWS=Math.ceil(H/CELL);
+const CELL=50,COLS=Math.ceil(W/CELL),ROWS=Math.ceil(H/CELL);
 function cellBlocked(cx,cy,pad){
   const x=cx*CELL+CELL/2,y=cy*CELL+CELL/2;
+  if(terrainBlocked(x,y))return true;
   for(const b of G.buildings){
     if(Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.y-y)<b.h/2+pad)return true;
   }
@@ -556,11 +790,13 @@ function losClear(x1,y1,x2,y2,pad){
   const d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/18));
   for(let i=1;i<n;i++){
     const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;
+    if(terrainBlocked(x,y))return false;
     for(const b of G.buildings)if(Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.y-y)<b.h/2+pad)return false;
   }
   return true;
 }
 function findPath(u,tx,ty){
+  if(DEFS[u.type].flying)return[{x:tx,y:ty}];
   const pad=DEFS[u.type].r+4;
   if(losClear(u.x,u.y,tx,ty,pad))return[{x:tx,y:ty}];
   const [sx,sy]=nearestFreeCell(Math.floor(u.x/CELL),Math.floor(u.y/CELL),pad);
@@ -569,7 +805,7 @@ function findPath(u,tx,ty){
   const open=[{x:sx,y:sy,g:0,f:0,p:null}],seen=new Map([[key(sx,sy),open[0]]]);
   const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.41],[1,-1,1.41],[-1,1,1.41],[-1,-1,1.41]];
   let goal=null,guard=0;
-  while(open.length&&guard++<3000){
+  while(open.length&&guard++<12000){
     let bi=0;for(let i=1;i<open.length;i++)if(open[i].f<open[bi].f)bi=i;
     const cur=open.splice(bi,1)[0];
     if(cur.x===gx&&cur.y===gy){goal=cur;break;}
@@ -633,17 +869,74 @@ function moveToward(u,x,y,dt,stopDist=4){
 function updateUnit(u,dt){
   const def=DEFS[u.type];
   u.cool-=dt;u.flash=Math.max(0,u.flash-dt);
+  const moving=!!u.dest;
+  u.stillT=moving?0:u.stillT+dt;
+  if(u.type==='gi'&&u.deployed)u.hp=Math.min(u.maxHp,u.hp+3.2*dt);
+  if(u.type==='tanya'&&u.faction!=='soviet'&&!moving)u.hp=Math.min(u.maxHp,u.hp+4.5*dt);
   if(u.type==='harvester'){updateHarvester(u,dt);return;}
   if(u.type==='mcv'){if(u.dest)followPath(u,dt,8);return;}
+  // engineer: capture building
+  if(u.type==='engineer'&&u.captureId){
+    const b=byId(u.captureId);
+    if(!b||b.team===u.team){u.captureId=null;u.dest=null;return;}
+    if(dist(u,b)<radius(b)+54){
+      b.team=u.team;G.selected.delete(u.id);u.hp=0;
+      burst(b.x,b.y,30,'#57c8ff');floater(b.x,b.y-60,'🏳️ 佔領成功！','#bfe1ff');
+      if(u.team==='player')eva(`🔧 已佔領敵軍「${dispName(b)}」，現在可生產該陣營兵種！`);
+      beep(784,.15,'triangle',.06);renderBuildBar();updateObjective();
+    }else if(!u.dest)setDest(u,b.x,b.y+radius(b)+36);
+    else followPath(u,dt,16);
+    return;
+  }
+  // engineer: repair bridge
+  if(u.type==='engineer'&&u.bridgeIdx!=null){
+    const br=G.bridges[u.bridgeIdx];
+    if(!br||br.intact){u.bridgeIdx=null;u.dest=null;return;}
+    const ry=RIVER.y1+70;
+    if(Math.hypot(u.x-br.x,u.y-ry)<70){
+      br.intact=true;G.selected.delete(u.id);u.hp=0;
+      burst(br.x,(RIVER.y0+RIVER.y1)/2,36,'#ffd75e');
+      eva('🌉 斷橋修復完成，部隊可以通行了！');
+      beep(659,.15,'triangle',.06);
+    }else if(!u.dest)setDest(u,br.x,ry);
+    else followPath(u,dt,16);
+    return;
+  }
+  // board IFV
+  if(u.boardId){
+    const v=byId(u.boardId);
+    if(!v||v.passenger){u.boardId=null;u.dest=null;return;}
+    if(dist(u,v)<52){
+      v.passenger=u;v.passengerType=u.type;
+      G.units=G.units.filter(x=>x!==u);G.selected.delete(u.id);
+      selectUnits([v]);
+      eva(`🚐 「${dispName(u)}」已上車，步兵車變形完成！`);
+      beep(880,.1,'sine',.05);
+    }else if(!u.dest)setDest(u,v.x,v.y);
+    else followPath(u,dt,14);
+    return;
+  }
+  // IFV with engineer passenger: repair friendly vehicles
+  if(u.type==='ifv'&&u.passengerType==='engineer'){
+    const hurt=G.units.filter(o=>o.team===u.team&&o!==u&&!INFANTRY.has(o.type)&&o.hp<o.maxHp)
+      .sort((a,b)=>dist(u,a)-dist(u,b))[0];
+    if(hurt&&dist(u,hurt)<230){
+      u.turret=Math.atan2(hurt.y-u.y,hurt.x-u.x);
+      hurt.hp=Math.min(hurt.maxHp,hurt.hp+26*dt);
+      if(Math.random()<dt*6)burst(hurt.x,hurt.y-14,2,'#57ff7a',50);
+      return;
+    }
+  }
+  if(u.type==='engineer'){if(u.dest)followPath(u,dt,10);return;}
   let target=u.targetId?byId(u.targetId):null;
   if(target&&(target.hp<=0)) {target=null;u.targetId=null;}
   if(u.attackMove&&(!target||isBuilding(target))){
-    const nearby=nearestEnemy(u,def.range+50);
+    const nearby=nearestEnemy(u,effRange(u)+50);
     if(nearby&&(!target||!isBuilding(nearby))){target=nearby;u.targetId=nearby.id;}
   }
-  if(u.guard&&dist(u,u.guard)>320&&target&&dist(u,target)>def.range){target=null;u.targetId=null;}
+  if(u.guard&&dist(u,u.guard)>380&&target&&dist(u,target)>effRange(u)){target=null;u.targetId=null;}
   if(!target){
-    const aggro=u.attackMove||u.guard||u.team==='enemy'?300:def.range+60;
+    const aggro=u.attackMove||u.guard||u.team==='enemy'?320:effRange(u)+60;
     target=nearestEnemy(u,aggro);
     if(target&&!u.dest)u.targetId=target.id;
     else if(target&&u.attackMove)u.targetId=target.id;
@@ -651,17 +944,18 @@ function updateUnit(u,dt){
   }
   if(target){
     const d=dist(u,target)-radius(target);
+    const rng=effRange(u)*(elevAt(u.x,u.y)>elevAt(target.x,target.y)?1.25:1);
     u.turret=Math.atan2(target.y-u.y,target.x-u.x);
-    if(d>def.range*.92){
-      moveToward(u,target.x,target.y,dt,def.range*.82+radius(target));
-    }else{
+    if(d>rng*.92&&!(u.type==='gi'&&u.deployed)){
+      moveToward(u,target.x,target.y,dt,rng*.82+radius(target));
+    }else if(d<=rng){
       u.angle=u.turret;
-      if(u.cool<=0){fire(u,target);u.cool=def.rate*rand(.9,1.1);}
+      if(u.cool<=0){fire(u,target);u.cool=(u.type==='tanya'&&u.faction==='soviet'?4:def.rate)*rand(.9,1.1);}
     }
     if(u.dest&&dist(u,u.dest)<26&&!u.attackMove){u.dest=null;u.path=null;}
     return;
   }
-  if(u.dest){
+  if(u.dest&&!(u.type==='gi'&&u.deployed)){
     followPath(u,dt,10);
   }else if(u.guard){
     if(dist(u,u.guard)>36)moveToward(u,u.guard.x,u.guard.y,dt,8);
@@ -691,7 +985,7 @@ function updateHarvester(u,dt){
   if(u.state==='seek'){
     let ore=G.ores.find(o=>o.id===u.oreId&&o.amount>0);
     if(!ore){
-      const avail=G.ores.filter(o=>o.amount>0&&(u.team!=='player'||isExplored(o.x,o.y))).sort((a,b)=>dist(u,a)-dist(u,b));
+      const avail=G.ores.filter(o=>o.amount>0&&(u.team!=='player'||isExplored(o.x,o.y))).sort((a,b)=>(dist(u,a)/(a.kind==='gem'?1.6:1))-(dist(u,b)/(b.kind==='gem'?1.6:1)));
       ore=avail[0];u.oreId=ore?ore.id:null;u.dest=null;u.path=null;
       if(!ore){u.state='idle';return;}
     }
@@ -704,15 +998,16 @@ function updateHarvester(u,dt){
     if(u.mineTimer>2.4){
       const got=ore?Math.min(500,ore.amount):500;
       if(ore)ore.amount-=got;
-      u.load=got;u.state='return';u.oreId=null;u.dest=null;u.path=null;
+      u.load=got;u.loadValue=got*(ore&&ore.kind==='gem'?2.5:1);
+      u.state='return';u.oreId=null;u.dest=null;u.path=null;
     }
   }else if(u.state==='return'){
     const ref=byId(u.refId);
     if(!ref){u.state='idle';u.refId=null;u.dest=null;u.path=null;return;}
     if(!u.dest){const d=dockPoint(u,ref);setDest(u,d.x,d.y);}
     if(followPath(u,dt,14)||dist(u,ref)<Math.max(ref.w,ref.h)/2+36){
-      if(u.team==='player'){G.money+=u.load;G.earned+=u.load;floater(ref.x,ref.y-52,'+$'+Math.round(u.load));beep(1320,.12,'sine',.04);}
-      u.load=0;u.state='seek';u.dest=null;u.path=null;
+      if(u.team==='player'){const v=u.loadValue||u.load;G.money+=v;G.earned+=v;floater(ref.x,ref.y-52,'+$'+Math.round(v));beep(1320,.12,'sine',.04);}
+      u.load=0;u.loadValue=0;u.state='seek';u.dest=null;u.path=null;
     }
   }
 }
@@ -749,13 +1044,13 @@ function enemyWave(){
   const factory=G.buildings.find(b=>b.team==='enemy'&&b.type==='factory')||G.buildings.find(b=>b.team==='enemy'&&b.type==='yard');
   if(!factory)return;
   const n=G.wave;
-  const comp=[['gi',2+n],['tank',Math.floor(n*.8)+ (n>=2?1:0)],['seal',n>=3?1:0]];
+  const comp=[['gi',2+n],['dog',n>=2?2:1],['tank',Math.floor(n*.8)+(n>=2?1:0)],['seal',n>=3?1:0],['ifv',n>=4?1:0]];
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
-  const goal=yard||mcv||{x:800,y:2080};
+  const goal=yard||mcv||{x:1600,y:4160};
   let i=0;
   for(const [type,count] of comp)for(let k=0;k<count;k++){
-    const u=addUnit(type,'enemy',factory.x+rand(-50,10),factory.y+70+i*8);
+    const u=addUnit(type,'enemy',factory.x+rand(-60,10),factory.y+80+i*10);
     setDest(u,goal.x+rand(-70,70),goal.y+rand(-70,70));u.attackMove=true;i++;
   }
   eva(`🚨 警告：敵軍第 ${G.wave} 波來襲！`,true);
@@ -787,6 +1082,7 @@ function update(dt){
   }
   for(const u of G.units){
     u.x=clamp(u.x,18,W-18);u.y=clamp(u.y,18,H-18);
+    if(DEFS[u.type].flying)continue;
     for(const b of G.buildings){
       const dx=u.x-b.x,dy=u.y-b.y;
       if(Math.abs(dx)<b.w/2+10&&Math.abs(dy)<b.h/2+10){
@@ -805,9 +1101,16 @@ function update(dt){
       bl.dead=true;
       if(bl.splash){
         burst(bl.tx,bl.ty,16,'#fb8500',150);noiseBurst(.22,.06);
-        for(const e of [...G.units,...G.buildings])if(e.team!==bl.team&&dist(e,bl)<bl.splash+radius(e)*.4)damage(e,bl.dmg,null);
+        const src=bl.sourceId?byId(bl.sourceId):null;
+        for(const e of [...G.units,...G.buildings])if(e.team!==bl.team&&dist(e,bl)<bl.splash+radius(e)*.4)damage(e,bl.dmg,src);
       }else if(target&&target.hp>0){
-        burst(bl.tx,bl.ty,5,'#ffd75e',90);damage(target,bl.dmg,null);
+        burst(bl.tx,bl.ty,5,bl.color||'#ffd75e',90);
+        const src=bl.sourceId?byId(bl.sourceId):null;
+        damage(target,bl.dmg,src);
+        if(bl.chain){
+          const near=enemiesOf(bl.team).filter(e=>e!==target&&dist(e,target)<150).sort((a,b)=>dist(a,target)-dist(b,target))[0];
+          if(near){burst(near.x,near.y,6,'#ffe45e',90);damage(near,bl.dmg*.5,src);}
+        }
       }
     }else{bl.x+=dx/d*step;bl.y+=dy/d*step;}
   }
@@ -820,6 +1123,7 @@ function update(dt){
   G.floaters=G.floaters.filter(f=>f.t<1.6);
   G.shake=Math.max(0,G.shake-dt*26);
   if(G.t>=G.nextWave){enemyWave();G.nextWave=G.t+Math.max(42,DIFF[difficulty].wave-G.wave*4);}
+  for(const o of G.ores)if(o.amount<o.max)o.amount=Math.min(o.max,o.amount+dt*(o.kind==='gem'?2.2:5));
   // passive trickle so a broke player can recover a little
   if(hasBuilding('yard'))G.money+=dt*2;
   updateHUD();
@@ -862,22 +1166,26 @@ function hpBar(e,w){
 }
 function drawOre(o){
   if(o.amount<=0)return;
+  const gem=o.kind==='gem';
   const s=.55+.45*(o.amount/o.max);
   ctx.save();ctx.translate(o.x,o.y);ctx.scale(s,s);
   for(let i=0;i<5;i++){
     const a=o.seed+i*1.7,x=Math.cos(a)*17,y=Math.sin(a)*10,h=20+((o.seed*7+i*5)%16);
-    ctx.fillStyle=i%2?'#f7c948':'#e8a812';
+    ctx.fillStyle=gem?(i%2?'#7df9ff':'#3ec6e0'):(i%2?'#f7c948':'#e8a812');
     ctx.beginPath();ctx.moveTo(x-10,y+7);ctx.lineTo(x,y-h);ctx.lineTo(x+10,y+7);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(122,84,0,.55)';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.strokeStyle=gem?'rgba(20,90,120,.6)':'rgba(122,84,0,.55)';ctx.lineWidth=1.4;ctx.stroke();
     ctx.fillStyle='rgba(255,255,220,.75)';ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+4,y+2);ctx.lineTo(x,y+5);ctx.closePath();ctx.fill();
   }
   ctx.restore();
+  if(gem){ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.fillText('💎',o.x,o.y-34*s);}
 }
 function drawTree(t){
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(t.s,t.s);
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(5,8,20,8,0,0,7);ctx.fill();
   ctx.fillStyle='#5b4028';ctx.fillRect(-3,-4,6,14);
-  for(const [x,y,r,col] of [[0,-20,20,'#2f5d2a'],[-13,-10,14,'#386b31'],[13,-11,15,'#2a5226'],[0,-30,13,'#41763a']]){
+  const snow=scenario==='snow';
+  for(const [x,y,r,col] of snow?[[0,-20,20,'#dfe9f2'],[-13,-10,14,'#c9dcea'],[13,-11,15,'#e8f2fa'],[0,-30,13,'#ffffff']]
+                               :[[0,-20,20,'#2f5d2a'],[-13,-10,14,'#386b31'],[13,-11,15,'#2a5226'],[0,-30,13,'#41763a']]){
     ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
   }
   ctx.fillStyle='rgba(255,255,200,.16)';ctx.beginPath();ctx.arc(-6,-27,8,0,7);ctx.fill();
@@ -960,7 +1268,7 @@ function drawBuilding(b){
   ctx.font='900 13px "Noto Sans TC",sans-serif';ctx.textAlign='center';
   ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.72)';
   const ly=h/2+24;
-  ctx.strokeText(def.name,0,ly);ctx.fillStyle=b.team==='player'?'#bfe1ff':'#ffc4b8';ctx.fillText(def.name,0,ly);
+  ctx.strokeText(dispName(b),0,ly);ctx.fillStyle=b.team==='player'?'#bfe1ff':'#ffc4b8';ctx.fillText(dispName(b),0,ly);
   ctx.restore();
   hpBar(b,Math.max(48,w*.8));
 }
@@ -973,9 +1281,11 @@ function drawUnit(u){
     ctx.beginPath();ctx.ellipse(0,def.r*.55,def.r+7,(def.r+7)*.48,0,0,7);ctx.stroke();
   }
   const flash=u.flash>0;
-  if(u.type==='tank'||u.type==='mcv'||u.type==='harvester'){
+  if(u.type==='mirage'&&u.stillT>3&&u.team==='enemy'&&!G.selected.has(u.id)){
+    drawTree({x:0,y:6,s:1.25,seed:u.id});
+  }else if(['tank','mcv','harvester','ifv','prism','mirage','apoc'].includes(u.type)){
     ctx.save();ctx.rotate(u.angle);
-    const L=u.type==='mcv'?72:u.type==='harvester'?64:58,Wd=u.type==='mcv'?44:40;
+    const L=u.type==='mcv'?72:u.type==='harvester'?64:u.type==='apoc'?68:58,Wd=u.type==='mcv'?44:u.type==='apoc'?46:40;
     // tracks
     ctx.fillStyle='#1c1c1c';rr(ctx,-L/2,-Wd/2,L,11,5);ctx.fill();rr(ctx,-L/2,Wd/2-11,L,11,5);ctx.fill();
     ctx.fillStyle='#565656';
@@ -984,7 +1294,7 @@ function drawUnit(u){
     for(const wx of[-L/2+11,0,L/2-11]){ctx.beginPath();ctx.arc(wx,-Wd/2+5.5,4.4,0,7);ctx.arc(wx,Wd/2-5.5,4.4,0,7);ctx.fill();}
     ctx.fillStyle=flash?'#fff':col.dark;rr(ctx,-L/2+3,-Wd/2+6,L-6,Wd-12,6);ctx.fill();
     ctx.fillStyle=flash?'#fff':col.main;rr(ctx,-L/2+7,-Wd/2+9,L-14,Wd-18,5);ctx.fill();
-    if(u.type==='tank'){
+    if(['tank','prism','mirage','apoc','ifv'].includes(u.type)){
       ctx.save();ctx.rotate(u.turret-u.angle);
       ctx.fillStyle='#161616';ctx.fillRect(10,-3.5,42,7);
       ctx.fillStyle='#3d3d3d';ctx.fillRect(44,-5,9,10);
@@ -993,7 +1303,9 @@ function drawUnit(u){
       ctx.fillStyle=flash?'#fff':col.light;ctx.beginPath();ctx.arc(-5,-5,6,0,7);ctx.fill();
       ctx.fillStyle='#22384a';ctx.beginPath();ctx.arc(3,6,4.5,0,7);ctx.fill();
       ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,8);ctx.lineTo(-20,14);ctx.stroke();
-      ctx.fillStyle='#ffd75e';ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.fillText('★',-4,4);
+      ctx.fillStyle='#ffd75e';ctx.font='900 11px sans-serif';ctx.textAlign='center';
+      ctx.fillText(u.type==='prism'?'🔆':u.type==='apoc'?'☄️':u.type==='ifv'?(u.passengerType?DEFS[u.passengerType].icon:'🚐'):'★',-4,4);
+      if(u.type==='ifv'&&u.passengerType==='engineer'){ctx.fillStyle='#57ff7a';ctx.font='900 15px sans-serif';ctx.fillText('✚',-4,-20);}
       ctx.restore();
     }else if(u.type==='mcv'){
       ctx.fillStyle='#d8d2c2';rr(ctx,-26,-14,42,28,5);ctx.fill();
@@ -1025,9 +1337,35 @@ function drawUnit(u){
     if(u.type==='harvester'&&u.state==='mine'){
       ctx.fillStyle='#ffd75e';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('⛏️ 採礦中',0,-34);
     }
+  }else if(u.type==='dog'){
+    ctx.save();ctx.rotate(u.angle);
+    const wag=Math.sin(G.t*14+u.id)*.5;
+    ctx.strokeStyle='#3a2c18';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-24,-6+wag*6);ctx.stroke();
+    ctx.fillStyle=flash?'#fff':(u.faction==='soviet'?'#c8ccd2':'#8a6238');
+    ctx.beginPath();ctx.ellipse(0,0,17,9,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(16,-2,8,0,7);ctx.fill();
+    ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(23,-2,3,0,7);ctx.fill();
+    ctx.fillStyle=flash?'#fff':(u.faction==='soviet'?'#5a6068':'#5c4020');
+    ctx.beginPath();ctx.moveTo(10,-8);ctx.lineTo(14,-16);ctx.lineTo(17,-7);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#3a2c18';ctx.lineWidth=4;
+    const lp=Math.sin(u.walk*2)*5;
+    ctx.beginPath();ctx.moveTo(-9,6);ctx.lineTo(-11+lp,14);ctx.moveTo(9,6);ctx.lineTo(11-lp,14);ctx.stroke();
+    ctx.fillStyle=col.main;ctx.fillRect(6,-9,7,5);
+    ctx.restore();
+    ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';
+    ctx.strokeText(dispName(u),0,28);ctx.fillStyle='#ffe9bd';ctx.fillText(dispName(u),0,28);
   }else{
     // infantry
+    if(u.type==='rocket'){ctx.translate(0,-26+Math.sin(G.t*6+u.id)*3);
+      ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,44,16,6,0,0,7);ctx.fill();
+      ctx.fillStyle='#ffb703';ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(0,30+Math.random()*8);ctx.lineTo(6,16);ctx.closePath();ctx.fill();}
     ctx.scale(1.35,1.35);
+    if(u.type==='gi'&&u.deployed){
+      ctx.fillStyle='#8a7a52';
+      for(let i=0;i<4;i++){rr(ctx,-16+i*9,12,10,7,3);ctx.fill();}
+      ctx.fillStyle='#6d5f3e';for(let i=0;i<3;i++){rr(ctx,-12+i*9,6,10,7,3);ctx.fill();}
+    }
     const bob=Math.sin(u.walk)*2;
     ctx.save();ctx.rotate(u.turret);
     ctx.strokeStyle='#1d1d1d';ctx.lineWidth=4;ctx.lineCap='round';
@@ -1038,7 +1376,7 @@ function drawUnit(u){
     ctx.strokeStyle='#333';ctx.lineWidth=5;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(-3,7);ctx.lineTo(-5+bob,15);ctx.moveTo(4,7);ctx.lineTo(6-bob,15);ctx.stroke();
     // body
-    const suit=u.type==='tanya'?'#e8e3d5':u.type==='seal'?'#26343f':col.main;
+    const suit=u.type==='tanya'?(u.faction==='soviet'?'#3a2a4a':'#e8e3d5'):u.type==='seal'?(u.faction==='soviet'?'#7a4a16':'#26343f'):u.type==='engineer'?'#e07b24':u.type==='tesla'?'#274b73':u.type==='rocket'?'#7a8a99':col.main;
     ctx.fillStyle='#4a4234';rr(ctx,-13,-6+bob*.3,7,14,3);ctx.fill();
     ctx.fillStyle=flash?'#fff':suit;rr(ctx,-9,-8+bob*.3,18,18,7);ctx.fill();
     ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.4;rr(ctx,-9,-8+bob*.3,18,18,7);ctx.stroke();
@@ -1046,17 +1384,23 @@ function drawUnit(u){
     ctx.fillStyle=col.main;ctx.fillRect(-9,3+bob*.3,18,5);
     // head
     ctx.fillStyle=flash?'#fff':'#f0c297';ctx.beginPath();ctx.arc(0,-13+bob*.3,8,0,7);ctx.fill();
-    if(u.type==='tanya'){
+    if(u.type==='tanya'&&u.faction==='soviet'){
+      ctx.fillStyle='#d8c8e8';ctx.beginPath();ctx.arc(0,-17+bob*.3,7,0,7);ctx.fill();
+      ctx.fillStyle='#c77dff';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('🔮',0,-28+bob*.3);
+    }else if(u.type==='tanya'){
       ctx.fillStyle='#8a4b16';ctx.beginPath();ctx.arc(-2,-16+bob*.3,8,Math.PI*.7,Math.PI*1.95);ctx.fill();
       ctx.fillRect(-10,-16+bob*.3,6,17);
       ctx.fillStyle='#ffd75e';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('⭐',0,-27+bob*.3);
     }else{
-      ctx.fillStyle=u.type==='seal'?'#141d24':col.dark;
+      ctx.fillStyle=u.type==='seal'?'#141d24':u.type==='engineer'?'#ffd75e':col.dark;
       ctx.beginPath();ctx.arc(0,-15+bob*.3,8.5,Math.PI,0);ctx.fill();
       ctx.fillRect(-9,-16+bob*.3,18,4);
     }
-    if(u.type==='seal'){ctx.fillStyle='#bfe1ff';ctx.font='900 9px sans-serif';ctx.textAlign='center';ctx.fillText('SEAL',0,22);}
-    if(u.type==='tanya'){ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText('譚雅',0,30);ctx.fillStyle='#ffe9a8';ctx.fillText('譚雅',0,30);}
+    if(u.type==='seal'&&u.faction==='soviet'){ctx.fillStyle='#ffb703';ctx.beginPath();ctx.arc(0,2+bob*.3,6,0,7);ctx.fill();ctx.fillStyle='#7c1408';ctx.font='900 9px sans-serif';ctx.textAlign='center';ctx.fillText('💣',0,6+bob*.3);}
+    else if(u.type==='seal'){ctx.fillStyle='#bfe1ff';ctx.font='900 9px sans-serif';ctx.textAlign='center';ctx.fillText('SEAL',0,22);}
+    if(u.type==='engineer'){ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('🔧',0,24);}
+    if(u.type==='tesla'){ctx.fillStyle='#ffe45e';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('⚡',0,-26+bob*.3);}
+    if(u.type==='tanya'){ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';const nm=dispName(u);ctx.strokeText(nm,0,30);ctx.fillStyle='#ffe9a8';ctx.fillText(nm,0,30);}
   }
   ctx.restore();
   hpBar(u,40);
@@ -1074,6 +1418,25 @@ function draw(){
   const vy0=cam.y-canvas.height/view.scale/2-90,vy1=cam.y+canvas.height/view.scale/2+90;
   const inView=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
   ctx.drawImage(terrain,0,0);
+  for(const br of G.bridges){
+    if(!isExplored(br.x,(RIVER.y0+RIVER.y1)/2))continue;
+    const y0=RIVER.y0-26,y1=RIVER.y1+26;
+    ctx.save();
+    ctx.fillStyle='#6d5f4a';ctx.fillRect(br.x-br.w/2,y0,br.w,y1-y0);
+    ctx.fillStyle='#8a7a5c';ctx.fillRect(br.x-br.w/2+10,y0,br.w-20,y1-y0);
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=3;
+    for(let y=y0+16;y<y1;y+=26){ctx.beginPath();ctx.moveTo(br.x-br.w/2+8,y);ctx.lineTo(br.x+br.w/2-8,y);ctx.stroke();}
+    ctx.fillStyle='#4a3a26';ctx.fillRect(br.x-br.w/2,y0,10,y1-y0);ctx.fillRect(br.x+br.w/2-10,y0,10,y1-y0);
+    if(!br.intact){
+      const my=(RIVER.y0+RIVER.y1)/2;
+      ctx.fillStyle=scenario==='snow'?'#9fc6de':'#2d6f8e';ctx.fillRect(br.x-br.w/2,my-58,br.w,116);
+      ctx.strokeStyle='#3a2c18';ctx.lineWidth=7;
+      ctx.beginPath();ctx.moveTo(br.x-br.w/2,my-58);ctx.lineTo(br.x-16,my-18);ctx.moveTo(br.x+br.w/2,my+58);ctx.lineTo(br.x+20,my+22);ctx.stroke();
+      ctx.font='900 19px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';
+      ctx.strokeText('💥 斷橋（工程師修復）',br.x,RIVER.y1+58);ctx.fillStyle='#ffc4b8';ctx.fillText('💥 斷橋（工程師修復）',br.x,RIVER.y1+58);
+    }
+    ctx.restore();
+  }
   for(const o of G.ores)if(inView(o.x,o.y)&&isExplored(o.x,o.y))drawOre(o);
   if(G.placing&&pointerWorld){
     const def=DEFS[G.placing],err=canPlace(G.placing,pointerWorld.x,pointerWorld.y);
@@ -1111,7 +1474,7 @@ function draw(){
   }
   for(const bl of G.bullets){
     if(!inView(bl.x,bl.y)||!isVisible(bl.x,bl.y))continue;
-    ctx.strokeStyle=bl.shell?'#ffd75e':'rgba(255,240,170,.9)';
+    ctx.strokeStyle=bl.color||(bl.shell?'#ffd75e':'rgba(255,240,170,.9)');
     ctx.lineWidth=bl.shell?6:3;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(bl.x,bl.y);
     const dx=bl.tx-bl.x,dy=bl.ty-bl.y,d=Math.hypot(dx,dy)||1;
@@ -1287,13 +1650,35 @@ canvas.addEventListener('pointerup',ev=>{
     return;
   }
   dragBox=null;
-  const selUnits=[...G.selected].map(byId).filter(e=>e&&!isBuilding(e)&&(DEFS[e.type].dmg>0||e.type==='mcv'));
+  const selAll=[...G.selected].map(byId).filter(Boolean);
+  const selEngineer=selAll.find(e=>e.type==='engineer');
+  if(selEngineer){
+    const eb=G.buildings.filter(b=>b.team==='enemy'&&isExplored(b.x,b.y)).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+    if(eb&&dist(p,eb)<radius(eb)+40){
+      selEngineer.captureId=eb.id;selEngineer.dest=null;selEngineer.path=null;
+      eva(`🔧 工程師前往佔領「${dispName(eb)}」！`);updateHUD();return;
+    }
+    const bi=G.bridges.findIndex(b=>!b.intact&&Math.abs(p.x-b.x)<b.w/2+40&&p.y>RIVER.y0-160&&p.y<RIVER.y1+160);
+    if(bi>=0){
+      selEngineer.bridgeIdx=bi;selEngineer.dest=null;selEngineer.path=null;
+      eva('🔧 工程師前往修復斷橋！');updateHUD();return;
+    }
+  }
+  const selInfantry=selAll.filter(e=>INFANTRY.has(e.type));
+  if(selInfantry.length===1){
+    const v=G.units.filter(u=>u.team==='player'&&u.type==='ifv'&&!u.passenger).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+    if(v&&dist(p,v)<radius(v)+34){
+      selInfantry[0].boardId=v.id;selInfantry[0].dest=null;selInfantry[0].path=null;
+      eva(`🚐 「${dispName(selInfantry[0])}」前往上車…`);updateHUD();return;
+    }
+  }
+  const selUnits=selAll.filter(e=>!isBuilding(e)&&(DEFS[e.type].dmg>0||e.type==='mcv'||e.type==='engineer'));
   const selCombat=selUnits.filter(u=>DEFS[u.type].dmg>0);
   const enemy=[...G.units,...G.buildings].filter(e=>e.team==='enemy'&&(isBuilding(e)?isExplored(e.x,e.y):isVisible(e.x,e.y)))
     .sort((a,b)=>dist(p,a)-dist(p,b))[0];
   if(enemy&&dist(p,enemy)<radius(enemy)+34&&selCombat.length){
     orderMove(selCombat,enemy.x,enemy.y,true,enemy);
-    eva(`🎯 攻擊「${DEFS[enemy.type].name}」！`);
+    eva(`🎯 攻擊「${dispName(enemy)}」！`);
     updateHUD();return;
   }
   const own=[...G.units,...G.buildings].filter(e=>e.team==='player')
@@ -1301,16 +1686,16 @@ canvas.addEventListener('pointerup',ev=>{
   if(own&&dist(p,own)<radius(own)+30){
     if(own.type==='mcv'){selectUnits([own]);eva('🏗️ 基地車已選取：點地圖移動，位置滿意再點「部署基地車」');}
     else if(isBuilding(own)){G.selected=new Set([own.id]);
-      eva(own.type==='barracks'||own.type==='factory'?`🚩 「${DEFS[own.type].name}」：點地圖設定集合地，新部隊會自動前往`:`🏭 「${DEFS[own.type].name}」 HP ${Math.ceil(own.hp)}/${Math.ceil(own.maxHp)}`);
+      eva(own.type==='barracks'||own.type==='factory'?`🚩 「${dispName(own)}」：點地圖設定集合地，新部隊會自動前往`:`🏭 「${dispName(own)}」 HP ${Math.ceil(own.hp)}/${Math.ceil(own.maxHp)}`);
       updateHUD();}
-    else{selectUnits([own]);eva(`🎖️ 已選「${DEFS[own.type].name}」，點地圖移動 / 點敵人攻擊`);}
+    else{selectUnits([own]);eva(`🎖️ 已選「${dispName(own)}」，點地圖移動 / 點敵人攻擊`);}
     return;
   }
   const selBuilding=[...G.selected].map(byId).find(e=>e&&isBuilding(e)&&(e.type==='barracks'||e.type==='factory'));
   if(selBuilding&&!selUnits.length){
     selBuilding.rally={x:clamp(p.x,26,W-26),y:clamp(p.y,26,H-26)};
     spawnRing(selBuilding.rally.x,selBuilding.rally.y,'#ffd75e');
-    eva(`🚩 「${DEFS[selBuilding.type].name}」集合地已設定，新部隊會自動前往`);
+    eva(`🚩 「${dispName(selBuilding)}」集合地已設定，新部隊會自動前往`);
     beep(990,.09,'sine',.045);
     updateHUD();return;
   }
@@ -1323,15 +1708,33 @@ canvas.addEventListener('pointercancel',ev=>{activePointers.delete(ev.pointerId)
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------- Start / loop ----------
+const STORIES={
+  'allied-grass':'🔵 盟軍劇情｜河谷防線：蘇聯裝甲部隊沿河谷南下，盟軍基地車在草原南端展開。守住完整的那座橋、修復斷橋開闢第二戰線，用譚雅與海豹部隊撕開敵軍防線，摧毀北方的蘇聯建造廠！',
+  'allied-snow':'🔵 盟軍劇情｜雪原前線：極地風暴中，盟軍在冰河以南建立前哨。寶石礦藏在高地與敵後，火箭飛行兵是最佳斥侯。突破蘇聯的雪地防線，結束這場寒冬攻勢！',
+  'soviet-grass':'🔴 蘇聯劇情｜紅色浪潮：尤里與犀牛坦克軍團自南方推進，盟軍在河谷北岸築起防線。恐怖份子與天啟坦克將碾碎一切——或者，讓尤里把敵軍變成自己人。',
+  'soviet-snow':'🔴 蘇聯劇情｜冰原決戰：祖國的軍隊在雪原集結，磁爆步兵的電弧照亮冰河。修復斷橋、佔領盟軍建築、奪取寶石礦，讓紅旗插上敵軍建造廠！'
+};
+function updateStory(){$('storyText').textContent=STORIES[playerFaction+'-'+scenario];}
+document.querySelectorAll('#factionRow button').forEach(b=>b.onclick=()=>{
+  playerFaction=b.dataset.faction;
+  document.querySelectorAll('#factionRow button').forEach(x=>x.classList.toggle('active',x===b));
+  updateStory();newGame();
+});
+document.querySelectorAll('#scenarioRow button').forEach(b=>b.onclick=()=>{
+  scenario=b.dataset.scenario;
+  document.querySelectorAll('#scenarioRow button').forEach(x=>x.classList.toggle('active',x===b));
+  updateStory();newGame();
+});
 document.querySelectorAll('#diffRow button').forEach(b=>b.onclick=()=>{
   difficulty=b.dataset.diff;
   document.querySelectorAll('#diffRow button').forEach(x=>x.classList.toggle('active',x===b));
   newGame();
 });
+updateStory();
 $('startBtn').onclick=()=>{
   initAudio();newGame();G.started=true;
   $('startOverlay').classList.add('hidden');
-  eva('🎖️ 指揮官，部署基地車開始建設！');
+  eva(playerFaction==='soviet'?'🔴 指揮官同志，部署基地車，為祖國而戰！':'🔵 指揮官，部署基地車開始建設！');
   beep(523,.14,'triangle',.06);setTimeout(()=>beep(784,.18,'triangle',.06),150);
   updateHUD();renderBuildBar();updateObjective();
 };
