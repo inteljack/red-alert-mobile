@@ -86,7 +86,7 @@
         <p>指揮官，敵軍基地就在地圖上方。部署<b>基地車</b>、蓋<b>發電廠</b>與<b>精煉廠</b>採礦賺錢，生產坦克、步兵、海豹部隊與譚雅，摧毀敵軍建造廠！</p>
         <div class="how">
           <div><b>👆 點部隊</b><br>再點地圖移動（交戰中也叫得回來），點敵人攻擊</div>
-          <div><b>⬜ 拖曳空地</b><br>框選一整支部隊</div>
+          <div><b>🚩 集合地</b><br>點兵營/戰車工廠，再點地圖設定</div>
           <div><b>🏗️ 點建築卡</b><br>再點地圖決定位置</div>
           <div><b>🚀 一鍵進攻</b><br>「全軍攻擊基地」最省事</div>
         </div>
@@ -211,14 +211,15 @@ function newGame(){
 function addBuilding(type,team,x,y,instant=false){
   const def=DEFS[type];
   const b={id:uid++,type,team,x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
-           w:def.w,h:def.h,cool:0,angle:-Math.PI/2,construct:instant?0:def.build,constructMax:def.build||1,flash:0};
+           w:def.w,h:def.h,cool:0,angle:-Math.PI/2,construct:instant?0:def.build,constructMax:def.build||1,flash:0,
+           rally:{x:clamp(x,30,W-30),y:clamp(y+def.h/2+100,30,H-30)}};
   G.buildings.push(b);return b;
 }
 function addUnit(type,team,x,y){
   const def=DEFS[type];
   const u={id:uid++,type,team,x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
            angle:team==='player'?-0.6:2.4,turret:team==='player'?-0.6:2.4,cool:rand(0,.3),dest:null,targetId:null,attackMove:false,
-           guard:null,retreat:false,state:'idle',load:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9};
+           guard:null,retreat:false,path:null,stuckT:0,lastX:x,lastY:y,state:'idle',load:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9};
   G.units.push(u);return u;
 }
 function byId(id){return G.units.find(u=>u.id===id)||G.buildings.find(b=>b.id===id)||null;}
@@ -248,7 +249,9 @@ function updateHUD(){
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
   $('deployBtn').classList.toggle('hidden',!mcv||G.over);
   const sel=[...G.selected].map(byId).filter(Boolean);
+  const selB=sel.length===1&&isBuilding(sel[0])&&(sel[0].type==='barracks'||sel[0].type==='factory')?sel[0]:null;
   $('selInfo').textContent=G.placing?`🏗️ 點地圖放置「${DEFS[G.placing].name}」（點卡片取消）`
+    :selB?`🚩 「${DEFS[selB.type].name}」已選取：點地圖設定部隊集合地`
     :sel.length?`已選 ${sel.length} 個單位：${sel.slice(0,3).map(e=>DEFS[e.type].name).join('、')}${sel.length>3?'…':''} · 點地圖移動 / 點敵人攻擊`
     :'點選部隊，再點地圖移動；點敵人攻擊';
 }
@@ -333,7 +336,7 @@ function orderMove(units,x,y,attackMove=true,target=null){
   units.forEach((u,i)=>{
     if(u.type==='harvester')return;
     const a=(i/Math.max(1,units.length))*Math.PI*2,off=units.length>1?Math.min(70,18+units.length*4):0;
-    u.dest={x:clamp(x+Math.cos(a)*off,24,W-24),y:clamp(y+Math.sin(a)*off,24,H-24)};
+    setDest(u,clamp(x+Math.cos(a)*off,24,W-24),clamp(y+Math.sin(a)*off,24,H-24));
     u.attackMove=attackMove;u.targetId=target?target.id:null;u.guard=null;u.retreat=!attackMove&&!target;
   });
   spawnRing(x,y,target?'#ff5040':'#57c8ff');
@@ -409,8 +412,9 @@ function spawnProduced(type){
   const srcType=def.tab==='infantry'?'barracks':'factory';
   const src=G.buildings.find(b=>b.team==='player'&&b.type===srcType&&b.construct<=0)||G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   if(!src){G.money+=def.cost;eva('⚠️ 生產建築被摧毀，已退款',true);return;}
-  const u=addUnit(type,'player',src.x+rand(-18,18),src.y+src.h/2+26);
-  u.dest={x:clamp(src.x+rand(-90,90),30,W-30),y:clamp(src.y+src.h/2+95,30,H-30)};
+  const u=addUnit(type,'player',src.x+rand(-18,18),src.y+src.h/2+28);
+  const rally=src.rally||{x:src.x,y:src.y+src.h/2+100};
+  if(type!=='harvester')setDest(u,clamp(rally.x+rand(-26,26),26,W-26),clamp(rally.y+rand(-20,20),26,H-26));
   burst(u.x,u.y,10,'#57c8ff');
   eva(type==='tanya'?'⭐ 譚雅就緒！她能炸毀建築':`✅ 「${def.name}」就緒`);
   beep(784,.1,'sine',.045);setTimeout(()=>beep(1046,.12,'sine',.04),90);
@@ -476,6 +480,91 @@ function fire(shooter,target){
   burst(sx,sy,isShell?7:2,'#ffd75e',70);
   beep(isShell?110:rand(900,1300),isShell?.22:.05,isShell?'sawtooth':'square',isShell?.07:.018,isShell?-60:-500);
 }
+// ---------- Pathfinding (grid A* around buildings) ----------
+const CELL=41,COLS=Math.ceil(W/CELL),ROWS=Math.ceil(H/CELL);
+function cellBlocked(cx,cy,pad){
+  const x=cx*CELL+CELL/2,y=cy*CELL+CELL/2;
+  for(const b of G.buildings){
+    if(Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.y-y)<b.h/2+pad)return true;
+  }
+  return false;
+}
+function nearestFreeCell(cx,cy,pad){
+  if(cx>=0&&cy>=0&&cx<COLS&&cy<ROWS&&!cellBlocked(cx,cy,pad))return[cx,cy];
+  for(let r=1;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const x=cx+dx,y=cy+dy;
+    if(x>=0&&y>=0&&x<COLS&&y<ROWS&&!cellBlocked(x,y,pad))return[x,y];
+  }
+  return[clamp(cx,0,COLS-1),clamp(cy,0,ROWS-1)];
+}
+function losClear(x1,y1,x2,y2,pad){
+  const d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/18));
+  for(let i=1;i<n;i++){
+    const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;
+    for(const b of G.buildings)if(Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.y-y)<b.h/2+pad)return false;
+  }
+  return true;
+}
+function findPath(u,tx,ty){
+  const pad=DEFS[u.type].r+4;
+  if(losClear(u.x,u.y,tx,ty,pad))return[{x:tx,y:ty}];
+  const [sx,sy]=nearestFreeCell(Math.floor(u.x/CELL),Math.floor(u.y/CELL),pad);
+  const [gx,gy]=nearestFreeCell(Math.floor(tx/CELL),Math.floor(ty/CELL),pad);
+  const key=(x,y)=>y*COLS+x;
+  const open=[{x:sx,y:sy,g:0,f:0,p:null}],seen=new Map([[key(sx,sy),open[0]]]);
+  const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.41],[1,-1,1.41],[-1,1,1.41],[-1,-1,1.41]];
+  let goal=null,guard=0;
+  while(open.length&&guard++<3000){
+    let bi=0;for(let i=1;i<open.length;i++)if(open[i].f<open[bi].f)bi=i;
+    const cur=open.splice(bi,1)[0];
+    if(cur.x===gx&&cur.y===gy){goal=cur;break;}
+    for(const[dx,dy,cost]of dirs){
+      const nx=cur.x+dx,ny=cur.y+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS||cellBlocked(nx,ny,pad))continue;
+      if(dx&&dy&&(cellBlocked(cur.x+dx,cur.y,pad)||cellBlocked(cur.x,cur.y+dy,pad)))continue;
+      const g=cur.g+cost,k=key(nx,ny),old=seen.get(k);
+      if(old&&old.g<=g)continue;
+      const node={x:nx,y:ny,g,f:g+Math.hypot(gx-nx,gy-ny),p:cur};
+      seen.set(k,node);open.push(node);
+    }
+  }
+  if(!goal)return[{x:tx,y:ty}];
+  const cells=[];for(let n=goal;n;n=n.p)cells.unshift(n);
+  let pts=cells.map(n=>({x:n.x*CELL+CELL/2,y:n.y*CELL+CELL/2}));
+  pts.push({x:tx,y:ty});
+  // smooth: skip waypoints with clear line of sight
+  const out=[];let from={x:u.x,y:u.y};
+  for(let i=0;i<pts.length;i++){
+    if(i===pts.length-1||!losClear(from.x,from.y,pts[i+1].x,pts[i+1].y,pad)){
+      out.push(pts[i]);from=pts[i];
+    }
+  }
+  return out;
+}
+function setDest(u,x,y){
+  u.dest={x,y};u.path=findPath(u,x,y);u.stuckT=0;u.lastX=u.x;u.lastY=u.y;
+}
+function followPath(u,dt,stopDist=10){
+  if(!u.dest)return true;
+  if(!u.path||!u.path.length)u.path=findPath(u,u.dest.x,u.dest.y);
+  // stuck detection: barely moved -> repath with a sidestep
+  u.stuckT+=dt;
+  if(u.stuckT>2.2){
+    if(Math.hypot(u.x-u.lastX,u.y-u.lastY)<9){
+      const a=Math.random()*Math.PI*2;
+      u.x=clamp(u.x+Math.cos(a)*26,20,W-20);u.y=clamp(u.y+Math.sin(a)*26,20,H-20);
+      u.path=findPath(u,u.dest.x,u.dest.y);
+    }
+    u.stuckT=0;u.lastX=u.x;u.lastY=u.y;
+  }
+  const wp=u.path[0];
+  const isFinal=u.path.length===1;
+  if(moveToward(u,wp.x,wp.y,dt,isFinal?stopDist:14)){
+    u.path.shift();
+    if(!u.path.length){u.dest=null;return true;}
+  }
+  return false;
+}
 function moveToward(u,x,y,dt,stopDist=4){
   const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);
   if(d<=stopDist)return true;
@@ -490,7 +579,7 @@ function updateUnit(u,dt){
   const def=DEFS[u.type];
   u.cool-=dt;u.flash=Math.max(0,u.flash-dt);
   if(u.type==='harvester'){updateHarvester(u,dt);return;}
-  if(u.type==='mcv'){if(u.dest&&moveToward(u,u.dest.x,u.dest.y,dt))u.dest=null;return;}
+  if(u.type==='mcv'){if(u.dest)followPath(u,dt,8);return;}
   let target=u.targetId?byId(u.targetId):null;
   if(target&&(target.hp<=0)) {target=null;u.targetId=null;}
   if(u.attackMove&&(!target||isBuilding(target))){
@@ -514,29 +603,45 @@ function updateUnit(u,dt){
       u.angle=u.turret;
       if(u.cool<=0){fire(u,target);u.cool=def.rate*rand(.9,1.1);}
     }
-    if(u.dest&&dist(u,u.dest)<26&&!u.attackMove){u.dest=null;}
+    if(u.dest&&dist(u,u.dest)<26&&!u.attackMove){u.dest=null;u.path=null;}
     return;
   }
   if(u.dest){
-    if(moveToward(u,u.dest.x,u.dest.y,dt,10))u.dest=null;
+    followPath(u,dt,10);
   }else if(u.guard){
     if(dist(u,u.guard)>36)moveToward(u,u.guard.x,u.guard.y,dt,8);
   }
 }
+function dockPoint(u,ref){
+  // pick the clearest side of the refinery to dock at
+  const sides=[
+    {x:ref.x,y:ref.y+ref.h/2+34},{x:ref.x,y:ref.y-ref.h/2-34},
+    {x:ref.x-ref.w/2-34,y:ref.y},{x:ref.x+ref.w/2+34,y:ref.y}];
+  let best=null,bs=1e18;
+  for(const p of sides){
+    if(p.x<30||p.x>W-30||p.y<30||p.y>H-30)continue;
+    let blocked=false;
+    for(const b of G.buildings)if(b!==ref&&Math.abs(b.x-p.x)<b.w/2+26&&Math.abs(b.y-p.y)<b.h/2+26)blocked=true;
+    const score=dist(u,p)+(blocked?10000:0);
+    if(score<bs){bs=score;best=p;}
+  }
+  return best||{x:ref.x,y:ref.y+ref.h/2+34};
+}
 function updateHarvester(u,dt){
   const refineries=G.buildings.filter(b=>b.team===u.team&&b.type==='refinery'&&b.construct<=0);
-  if(!refineries.length){u.state='idle';return;}
+  if(!refineries.length){u.state='idle';u.dest=null;u.path=null;return;}
   if(u.state==='idle'||!u.refId||!byId(u.refId)){
-    u.refId=refineries.sort((a,b)=>dist(u,a)-dist(u,b))[0].id;u.state=u.load>500?'return':'seek';
+    u.refId=refineries.sort((a,b)=>dist(u,a)-dist(u,b))[0].id;u.state=u.load>250?'return':'seek';u.dest=null;u.path=null;
   }
   if(u.state==='seek'){
     let ore=G.ores.find(o=>o.id===u.oreId&&o.amount>0);
     if(!ore){
       const avail=G.ores.filter(o=>o.amount>0).sort((a,b)=>dist(u,a)-dist(u,b));
-      ore=avail[0];u.oreId=ore?ore.id:null;
+      ore=avail[0];u.oreId=ore?ore.id:null;u.dest=null;u.path=null;
       if(!ore){u.state='idle';return;}
     }
-    if(moveToward(u,ore.x,ore.y,dt,30)){u.state='mine';u.mineTimer=0;}
+    if(!u.dest)setDest(u,ore.x,ore.y);
+    if(followPath(u,dt,34)||dist(u,ore)<42){u.state='mine';u.mineTimer=0;u.dest=null;u.path=null;}
   }else if(u.state==='mine'){
     const ore=G.ores.find(o=>o.id===u.oreId);
     u.mineTimer+=dt;u.angle+=Math.sin(G.t*7+u.id)*.01;
@@ -544,14 +649,15 @@ function updateHarvester(u,dt){
     if(u.mineTimer>2.4){
       const got=ore?Math.min(500,ore.amount):500;
       if(ore)ore.amount-=got;
-      u.load=got;u.state='return';u.oreId=null;
+      u.load=got;u.state='return';u.oreId=null;u.dest=null;u.path=null;
     }
   }else if(u.state==='return'){
     const ref=byId(u.refId);
-    if(!ref){u.state='idle';u.refId=null;return;}
-    if(moveToward(u,ref.x,ref.y+ref.h/2+18,dt,16)){
+    if(!ref){u.state='idle';u.refId=null;u.dest=null;u.path=null;return;}
+    if(!u.dest){const d=dockPoint(u,ref);setDest(u,d.x,d.y);}
+    if(followPath(u,dt,14)||dist(u,ref)<Math.max(ref.w,ref.h)/2+36){
       if(u.team==='player'){G.money+=u.load;G.earned+=u.load;floater(ref.x,ref.y-52,'+$'+Math.round(u.load));beep(1320,.12,'sine',.04);}
-      u.load=0;u.state='seek';
+      u.load=0;u.state='seek';u.dest=null;u.path=null;
     }
   }
 }
@@ -562,7 +668,7 @@ function updateBuilding(b,dt){
     if(b.construct<=0){
       b.construct=0;burst(b.x,b.y,22,'#57c8ff');
       if(b.team==='player'){
-        eva(`✅ 「${DEFS[b.type].name}」建造完成`);
+        eva(b.type==='barracks'||b.type==='factory'?`✅ 「${DEFS[b.type].name}」完成！點它再點地圖可設集合地 🚩`:`✅ 「${DEFS[b.type].name}」建造完成`);
         beep(659,.12,'triangle',.05);setTimeout(()=>beep(988,.14,'triangle',.05),110);
         if(b.type==='refinery'){
           const h=addUnit('harvester','player',b.x,b.y+b.h/2+30);h.state='seek';
@@ -595,7 +701,7 @@ function enemyWave(){
   let i=0;
   for(const [type,count] of comp)for(let k=0;k<count;k++){
     const u=addUnit(type,'enemy',factory.x+rand(-50,10),factory.y+70+i*8);
-    u.dest={x:goal.x+rand(-70,70),y:goal.y+rand(-70,70)};u.attackMove=true;i++;
+    setDest(u,goal.x+rand(-70,70),goal.y+rand(-70,70));u.attackMove=true;i++;
   }
   eva(`🚨 警告：敵軍第 ${G.wave} 波來襲！`,true);
   beep(440,.2,'square',.06);setTimeout(()=>beep(440,.2,'square',.06),260);
@@ -615,7 +721,12 @@ function update(dt){
   // separation + building push-out
   for(let i=0;i<G.units.length;i++)for(let j=i+1;j<G.units.length;j++){
     const a=G.units[i],b=G.units[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=DEFS[a.type].r+DEFS[b.type].r-4;
-    if(d>0&&d<min){const push=(min-d)/2/d;a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
+    if(d>0&&d<min){
+      let wa=.5,wb=.5;
+      if(a.type==='harvester'&&b.type!=='harvester'){wa=.15;wb=.85;}
+      if(b.type==='harvester'&&a.type!=='harvester'){wa=.85;wb=.15;}
+      const push=(min-d)/d;a.x-=dx*push*wa;a.y-=dy*push*wa;b.x+=dx*push*wb;b.y+=dy*push*wb;
+    }
   }
   for(const u of G.units){
     u.x=clamp(u.x,18,W-18);u.y=clamp(u.y,18,H-18);
@@ -626,6 +737,20 @@ function update(dt){
         else u.y=b.y+Math.sign(dy||1)*(b.h/2+11);
       }
     }
+  }
+  // rally flags
+  for(const b of G.buildings){
+    if(b.team!=='player'||(b.type!=='barracks'&&b.type!=='factory')||b.construct>0||!b.rally)continue;
+    const r=b.rally,sel=G.selected.has(b.id),bob=Math.sin(G.t*4)*2;
+    ctx.save();
+    if(sel){ctx.strokeStyle='rgba(255,215,94,.55)';ctx.lineWidth=2;ctx.setLineDash([6,7]);
+      ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(r.x,r.y);ctx.stroke();ctx.setLineDash([]);}
+    ctx.strokeStyle='#3a2c18';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x,r.y-30+bob);ctx.stroke();
+    ctx.fillStyle='#2470c9';ctx.beginPath();ctx.moveTo(r.x,r.y-30+bob);ctx.lineTo(r.x+19,r.y-23+bob);ctx.lineTo(r.x,r.y-16+bob);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(r.x,r.y+2,10,4,0,0,7);ctx.fill();
+    if(sel){ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';
+      ctx.strokeText('集合地',r.x,r.y+18);ctx.fillStyle='#ffe9a8';ctx.fillText('集合地',r.x,r.y+18);}
+    ctx.restore();
   }
   // bullets
   for(const bl of G.bullets){
@@ -987,9 +1112,20 @@ canvas.addEventListener('pointerup',ev=>{
     .sort((a,b)=>dist(p,a)-dist(p,b))[0];
   if(own&&dist(p,own)<radius(own)+26){
     if(own.type==='mcv'){selectUnits([own]);eva('🏗️ 基地車已選取：點地圖移動，位置滿意再點「部署基地車」');}
-    else if(isBuilding(own)){G.selected=new Set([own.id]);eva(`🏭 「${DEFS[own.type].name}」 HP ${Math.ceil(own.hp)}/${Math.ceil(own.maxHp)}`);updateHUD();}
+    else if(isBuilding(own)){G.selected=new Set([own.id]);
+      eva(own.type==='barracks'||own.type==='factory'?`🚩 「${DEFS[own.type].name}」：點地圖設定集合地，新部隊會自動前往`:`🏭 「${DEFS[own.type].name}」 HP ${Math.ceil(own.hp)}/${Math.ceil(own.maxHp)}`);
+      updateHUD();}
     else{selectUnits([own]);eva(`🎖️ 已選「${DEFS[own.type].name}」，點地圖移動 / 點敵人攻擊`);}
     return;
+  }
+  // tap ground with barracks/factory selected -> set rally point
+  const selBuilding=[...G.selected].map(byId).find(e=>e&&isBuilding(e)&&(e.type==='barracks'||e.type==='factory'));
+  if(selBuilding&&!selUnits.length){
+    selBuilding.rally={x:clamp(p.x,26,W-26),y:clamp(p.y,26,H-26)};
+    spawnRing(selBuilding.rally.x,selBuilding.rally.y,'#ffd75e');
+    eva(`🚩 「${DEFS[selBuilding.type].name}」集合地已設定，新部隊會自動前往`);
+    beep(990,.09,'sine',.045);
+    updateHUD();return;
   }
   // tap ground -> move selected
   if(selUnits.length){
