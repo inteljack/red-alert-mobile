@@ -133,7 +133,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4 · 大地圖 · 迷霧 · 斷橋高地</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.1 · 第一波敵軍延後 · 先探索再防禦</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -230,7 +230,7 @@ function tabItems(tab){
   return[...new Set(list)];
 }
 const TAB_ITEMS={build:['power','refinery','barracks','factory'],infantry:['gi','dog','engineer','seal','tanya'],vehicle:['tank','ifv','harvester'],defense:['turret','pillbox']};
-const DIFF={easy:{money:9000,wave:125,hp:.8,label:'簡單'},normal:{money:7500,wave:105,hp:1,label:'正常'},hard:{money:6200,wave:82,hp:1.25,label:'困難'}};
+const DIFF={easy:{money:9000,firstWave:300,wave:125,hp:.8,label:'簡單'},normal:{money:7500,firstWave:240,wave:105,hp:1,label:'正常'},hard:{money:6200,firstWave:180,wave:82,hp:1.25,label:'困難'}};
 
 let G=null, difficulty='normal', soundOn=true, audio=null;
 let view={scale:1,ox:0,oy:0,dw:0,dh:0};
@@ -349,7 +349,7 @@ makeTerrain();
 function newGame(){
   uid=1;
   const d=DIFF[difficulty];
-  G={t:0,money:d.money,started:false,over:false,paused:false,wave:0,nextWave:d.wave,kills:0,earned:0,
+  G={t:0,money:d.money,started:false,over:false,paused:false,wave:0,nextWave:d.firstWave,kills:0,earned:0,
      buildings:[],units:[],bullets:[],particles:[],floaters:[],selected:new Set(),placing:null,queue:[],tab:'build',
      ores:[],trees:[],msgTimer:0,shake:0,objective:0,bridges:BRIDGES_DEF.map(b=>({...b}))};
   fogExplored=new Uint8Array(FCOLS*FROWS);fogVisible=new Uint8Array(FCOLS*FROWS);
@@ -1531,7 +1531,7 @@ function draw(){
   if(G.started&&!G.over){
     const left=Math.max(0,G.nextWave-G.t);
     ctx.font=`900 ${13*dpr}px sans-serif`;ctx.textAlign='left';
-    const txt=`🚨 下一波敵軍 ${Math.ceil(left)}s`;
+    const txt=G.wave===0?`🧭 探索準備期 · 第一波敵軍 ${Math.floor(left/60)}:${String(Math.ceil(left%60)).padStart(2,'0')}`:`🚨 下一波敵軍 ${Math.ceil(left)}s`;
     ctx.lineWidth=4*dpr;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(txt,10*dpr,20*dpr);
     ctx.fillStyle=left<12?'#ff8a7a':'#ffe9bd';ctx.fillText(txt,10*dpr,20*dpr);
     const pct=Math.round(100*fogExplored.reduce((a,v)=>a+v,0)/fogExplored.length);
