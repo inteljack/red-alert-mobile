@@ -133,7 +133,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.2 · 譚雅游泳 · 坦克走橋 · 佈署鎖定</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.3 · 海豹游泳 · 高地坡道修復</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -266,14 +266,14 @@ let terrain=null;
 
 const RIVER={y0:2320,y1:2520};
 const BRIDGES_DEF=[{x:820,w:190,intact:true},{x:2380,w:190,intact:false}];
-const PLATEAUS=[{x0:380,y0:1450,x1:1250,y1:2050,ramps:[{x:820,y:2050}]},
-                {x0:2050,y0:2750,x1:2920,y1:3400,ramps:[{x:2480,y:2750}]}];
+const PLATEAUS=[{x0:380,y0:1450,x1:1250,y1:2050,ramps:[{x:860,y:2050},{x:900,y:1450}]},
+                {x0:2050,y0:2750,x1:2920,y1:3400,ramps:[{x:2380,y:2750},{x:2380,y:3400}]}];
 function elevAt(x,y){return PLATEAUS.some(pl=>x>pl.x0&&x<pl.x1&&y>pl.y0&&y<pl.y1)?1:0;}
 function onBridge(x,y){
   if(!G||y<RIVER.y0-30||y>RIVER.y1+30)return false;
   return G.bridges.some(b=>b.intact&&Math.abs(x-b.x)<b.w/2);
 }
-function canSwim(u){return u&&u.type==='tanya'&&u.faction!=='soviet';}
+function canSwim(u){return u&&u.faction!=='soviet'&&(u.type==='tanya'||u.type==='seal');}
 function terrainBlockedFor(u,x,y){
   if(u&&(DEFS[u.type].flying||canSwim(u)))return false;
   return terrainBlocked(x,y);
@@ -284,7 +284,7 @@ function terrainBlocked(x,y){
     const nearX=(Math.abs(x-pl.x0)<26||Math.abs(x-pl.x1)<26)&&y>pl.y0-26&&y<pl.y1+26;
     const nearY=(Math.abs(y-pl.y0)<26||Math.abs(y-pl.y1)<26)&&x>pl.x0-26&&x<pl.x1+26;
     if(nearX||nearY){
-      if(pl.ramps.some(r=>Math.hypot(x-r.x,y-r.y)<95))continue;
+      if(pl.ramps.some(r=>Math.hypot(x-r.x,y-r.y)<150))continue;
       return true;
     }
   }
@@ -314,7 +314,7 @@ function makeTerrain(){
     c.strokeStyle=snow?'#ffffff':'#93b168';c.lineWidth=5;c.strokeRect(pl.x0+14,pl.y0+14,pl.x1-pl.x0-28,pl.y1-pl.y0-28);
     for(const r of pl.ramps){
       c.fillStyle=snow?'#c9d8e6':'#a08a64';
-      c.beginPath();c.ellipse(r.x,r.y,95,44,0,0,7);c.fill();
+      c.beginPath();c.ellipse(r.x,r.y,150,52,0,0,7);c.fill();
     }
     c.fillStyle=snow?'rgba(90,120,150,.8)':'rgba(255,240,190,.75)';
     c.font='900 30px sans-serif';c.textAlign='center';
