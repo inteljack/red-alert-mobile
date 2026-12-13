@@ -67,7 +67,7 @@
   #storyText{text-align:left;background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px;padding:9px 11px}
   .diff button small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:2px}
   .hidden{display:none!important}
-  @media (max-height:560px){.how{display:none}.panel{padding:12px}.panel p{margin:4px}}
+  @media (max-height:560px){.panel{padding:12px}.panel p{margin:4px}.how{grid-template-columns:1fr}}
   @media (max-width:430px){#clock{display:none}.logo{font-size:14px}}
   @media (min-width:900px){.card{flex-basis:104px;height:82px}.logo{font-size:20px}}
 </style>
@@ -133,7 +133,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.4 · 礦源耗竭與寶石升級</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.5 · 賣建築 · Bug 修正</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -150,6 +150,7 @@
     <button class="ctl primary" id="attackBaseBtn">🚀 全軍攻擊基地</button>
     <button class="ctl" id="retreatBtn">🏃 撤退</button>
     <button class="ctl primary hidden" id="actionBtn">🪖 佈署</button>
+    <button class="ctl hidden" id="sellBtn">💲 賣掉</button>
     <button class="ctl" id="homeBtn">🏠 回基地</button>
     <button class="ctl" id="boxBtn">⬜ 框選</button>
     <button class="ctl" id="zoomOutBtn">➖</button>
@@ -412,7 +413,11 @@ function powerStats(){
   return {supply,use,ok:supply>=use};
 }
 function hasBuilding(type){return G.buildings.some(b=>b.team==='player'&&b.type===type&&b.construct<=0);}
-function countType(type){return G.units.filter(u=>u.team==='player'&&u.type===type).length+G.queue.filter(q=>q.type===type).length;}
+function countType(type){
+  return G.units.filter(u=>u.team==='player'&&u.type===type).length
+       + G.units.filter(u=>u.passenger&&u.passenger.type===type).length
+       + G.queue.filter(q=>q.type===type).length;
+}
 // ---------- UI ----------
 let evaTimer=null;
 function eva(text,warn=false){
@@ -436,6 +441,11 @@ function updateHUD(){
   if(selIFV){ab.classList.remove('hidden');ab.textContent='🚪 下車';}
   else if(selGI.length){ab.classList.remove('hidden');ab.textContent=selGI.every(u=>u.deployed)?'🪖 解除佈署':'🪖 佈署';}
   else ab.classList.add('hidden');
+  const selBuilding=sel.length===1&&isBuilding(sel[0])&&sel[0].team==='player'?sel[0]:null;
+  const sb=$('sellBtn');
+  if(selBuilding){sb.classList.remove('hidden');
+    sb.textContent=`💲 賣掉 $${sellValue(selBuilding)}`;}
+  else sb.classList.add('hidden');
   const selB=sel.length===1&&isBuilding(sel[0])&&(sel[0].type==='barracks'||sel[0].type==='factory')?sel[0]:null;
   $('selInfo').textContent=G.placing?`🏗️ 點地圖放置「${DEFS[G.placing].name}」（點卡片取消）`
     :selB?`🚩 「${dispName(selB)}」已選取：點地圖設定部隊集合地`
@@ -474,15 +484,27 @@ function renderBuildBar(){
     btn.className='card'+(req?' locked':'')+(G.placing===type?' placing':'');
     btn.innerHTML=`<div class="icon">${def.icon}</div><div class="name">${cardName(type,def.faction||playerFaction)}</div><div class="cost">💰${def.cost}</div>`+
       (queued?`<div class="count">${queued}</div>`:'')+(req?`<div class="req">${req}</div>`:`<div class="req" style="color:#cfe8ff">${def.desc}</div>`)+
-      `<div class="prog"></div>`;
+      `<div class="prog" style="width:${(()=>{const q=G.queue.find(q=>q.type===type);return q?Math.round(100*(1-q.t/q.max)):0;})()}%"></div>`;
     btn.onclick=()=>onCard(type);
     bar.appendChild(btn);
   }
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===G.tab));
 }
+let lastCardTap={type:null,t:0};
 function onCard(type){
   if(!G.started||G.over)return;
   initAudio();
+  const now=performance.now();
+  if(lastCardTap.type===type&&now-lastCardTap.t<420){
+    const idx=G.queue.map(q=>q.type).lastIndexOf(type);
+    if(idx>=0){
+      G.queue.splice(idx,1);G.money+=DEFS[type].cost;
+      eva(`↩️ 已取消生產「${cardName(type,DEFS[type].faction||playerFaction)}」，退款 $${DEFS[type].cost}`);
+      beep(520,.09,'sine',.045);lastCardTap={type:null,t:0};
+      updateHUD();renderBuildBar();return;
+    }
+  }
+  lastCardTap={type,t:now};
   const def=DEFS[type],req=reqText(type);
   if(G.placing===type){G.placing=null;updateHUD();renderBuildBar();return;}
   if(req){eva('⚠️ '+req+'：'+cardName(type,def.faction||playerFaction),true);beep(180,.12,'square',.05);return;}
@@ -525,7 +547,14 @@ function combatUnits(){return G.units.filter(u=>u.team==='player'&&DEFS[u.type].
 function selectUnits(list){G.selected=new Set(list.map(u=>u.id));updateHUD();}
 function orderMove(units,x,y,attackMove=true,target=null){
   const deployedGI=units.filter(u=>u.type==='gi'&&u.deployed);
-  if(deployedGI.length&&units.some(u=>u.team==='player'))
+  if(deployedGI.length&&target){
+    let switched=0;
+    for(const u of deployedGI){
+      if(dist(u,target)-radius(target)<=effRange(u)){u.targetId=target.id;switched++;}
+    }
+    if(switched)eva(`🪖 佈署步兵切換攻擊目標「${dispName(target)}」`);
+    else if(units.some(u=>u.team==='player'))eva('🪖 目標超出佈署射程，需先「解除佈署」才能移動',true);
+  }else if(deployedGI.length&&units.some(u=>u.team==='player'))
     eva(`🪖 ${deployedGI.length} 名步兵佈署中，需先「解除佈署」才能移動`,true);
   units=units.filter(u=>!(u.type==='gi'&&u.deployed));
   units.forEach((u,i)=>{
@@ -583,7 +612,16 @@ $('actionBtn').onclick=()=>{
   const sel=[...G.selected].map(byId).filter(Boolean);
   const ifv=sel.length===1&&sel[0].type==='ifv'&&sel[0].passenger?sel[0]:null;
   if(ifv){
-    const ps=ifv.passenger;ps.x=ifv.x+46;ps.y=ifv.y+26;ps.dest=null;ps.path=null;
+    const ps=ifv.passenger;
+    let spot=null;
+    for(let r=44;r<=150&&!spot;r+=18)for(let a=0;a<Math.PI*2;a+=Math.PI/8){
+      const x=clamp(ifv.x+Math.cos(a)*r,24,W-24),y=clamp(ifv.y+Math.sin(a)*r,24,H-24);
+      if(terrainBlockedFor(ps,x,y))continue;
+      if(G.buildings.some(b=>Math.abs(b.x-x)<b.w/2+14&&Math.abs(b.y-y)<b.h/2+14))continue;
+      spot={x,y};break;
+    }
+    if(!spot){eva('⚠️ 附近沒有陸地可以下車',true);return;}
+    ps.x=spot.x;ps.y=spot.y;ps.dest=null;ps.path=null;
     G.units.push(ps);ifv.passenger=null;ifv.passengerType=null;
     selectUnits([ps]);eva(`🚪 「${dispName(ps)}」已下車`);beep(660,.09,'sine',.045);updateHUD();return;
   }
@@ -593,6 +631,25 @@ $('actionBtn').onclick=()=>{
   for(const u of gis){u.deployed=target;if(target){u.dest=null;u.path=null;}}
   eva(target?'🪖 已佈署：射程與攻擊上升，緩慢回血（不能移動）':'🪖 已解除佈署');
   beep(target?520:700,.09,'sine',.045);updateHUD();
+};
+function sellValue(b){
+  const base=b.type==='yard'?1000:DEFS[b.type].cost;
+  return Math.round(base*.5*(b.hp/b.maxHp));
+}
+$('sellBtn').onclick=()=>{
+  const sel=[...G.selected].map(byId).filter(Boolean);
+  const b=sel.length===1&&isBuilding(sel[0])&&sel[0].team==='player'?sel[0]:null;
+  if(!b)return;
+  const v=sellValue(b);
+  G.money+=v;G.selected.delete(b.id);
+  burst(b.x,b.y,24,'#ffd75e');floater(b.x,b.y-50,'+$'+v);
+  eva(`💲 已賣掉「${dispName(b)}」，回收 $${v}`);
+  beep(1320,.12,'sine',.05);
+  const wasCapturedYard=b.type==='yard'&&b.captured;
+  b.hp=0;
+  G.buildings=G.buildings.filter(x=>x!==b);
+  renderBuildBar();updateObjective();updateHUD();
+  if(wasCapturedYard)endGame(true,'佔領的敵軍建造廠已被賣掉，敵軍指揮系統瓦解！');
 };
 $('homeBtn').onclick=()=>{
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
@@ -618,7 +675,9 @@ function canPlace(type,x,y){
     if(Math.abs(b.x-x)<(b.w+def.w)/2+10&&Math.abs(b.y-y)<(b.h+def.h)/2+10)return '位置被建築擋住';
   }
   for(const o of G.ores)if(o.amount>0&&Math.hypot(o.x-x,o.y-y)<24)return '不能蓋在礦區上';
-  if(terrainBlocked(x,y))return '不能蓋在河裡/斷崖邊';
+  if(y>RIVER.y0-def.h/2&&y<RIVER.y1+def.h/2)return '不能蓋在河裡/橋上';
+  for(const [cx,cy] of [[x-def.w/2,y-def.h/2],[x+def.w/2,y-def.h/2],[x-def.w/2,y+def.h/2],[x+def.w/2,y+def.h/2],[x,y]])
+    if(terrainBlocked(cx,cy))return '不能蓋在河裡/斷崖邊';
   return '';
 }
 function placeBuilding(type,x,y){
@@ -669,7 +728,7 @@ function floater(x,y,text,color='#ffd75e'){G.floaters.push({x,y,text,color,t:0})
 // ---------- Combat / AI ----------
 function enemiesOf(team){return [...G.units,...G.buildings].filter(e=>e.team!==team&&e.hp>0);}
 function canAttack(e,o){
-  if(e.type==='dog')return HUMAN.has(o.type);
+  if(e.type==='dog')return HUMAN.has(o.type)&&!DEFS[o.type].flying;
   if(e.type==='engineer'||e.type==='harvester'||e.type==='mcv')return false;
   if(e.type==='tanya'&&e.faction==='soviet')return !isBuilding(o)&&o.type!=='tanya';
   if(e.type==='ifv'&&e.passengerType==='engineer')return false;
@@ -689,8 +748,11 @@ function nearestEnemy(e,maxRange){
 function rankDmgMul(u){return u&&u.type==='gi'?1+u.rank*.16:1;}
 function effRange(u){
   let r=DEFS[u.type].range;
+  if(u.type==='seal'&&u.faction==='soviet')r=54;
+  if(u.type==='ifv'&&u.passengerType==='seal'&&u.passenger&&u.passenger.faction==='soviet')r=60;
   if(u.type==='gi'&&u.deployed)r+=52;
-  if(u.type==='ifv'&&(u.passengerType==='seal'||u.passengerType==='tanya'))r=295;
+  if(u.type==='ifv'&&u.passengerType==='tanya')r=295;
+  if(u.type==='ifv'&&u.passengerType==='seal'&&u.passenger&&u.passenger.faction!=='soviet')r=295;
   if(u.type==='ifv'&&u.passengerType==='tesla')r=235;
   if(u.type==='ifv'&&u.passengerType==='rocket')r=255;
   return r;
@@ -718,7 +780,7 @@ function kill(e,source){
   if(e.team==='enemy'){G.kills++;const bounty=isBuilding(e)?300:60;G.money+=bounty;floater(e.x,e.y-30,'+$'+bounty);}
   if(isBuilding(e)){
     eva(e.team==='player'?`💥 我方「${dispName(e)}」被摧毀！`:`💥 敵軍「${dispName(e)}」被摧毀！`,e.team==='player');
-    if(e.type==='yard')endGame(e.team==='enemy');
+    if(e.type==='yard')endGame(e.team==='enemy'||e.captured,e.captured?'佔領的敵軍建造廠已被摧毀！':undefined);
     if(e.team==='player'){renderBuildBar();updateObjective();}
   }else if(e.type==='mcv'&&e.team==='player'){
     endGame(false,'基地車被摧毀，任務失敗。');
@@ -742,7 +804,7 @@ function fire(shooter,target){
     return;
   }
   // terrorist / IFV car bomb
-  if((shooter.type==='seal'&&shooter.faction==='soviet')||(shooter.type==='ifv'&&shooter.passengerType==='seal'&&shooter.faction==='soviet')){
+  if((shooter.type==='seal'&&shooter.faction==='soviet')||(shooter.type==='ifv'&&shooter.passengerType==='seal'&&shooter.passenger&&shooter.passenger.faction==='soviet')){
     explosion(shooter.x,shooter.y,true);
     for(const e of [...G.units,...G.buildings])if(e.team!==shooter.team&&dist(e,shooter)<105+radius(e)*.4)damage(e,340,shooter);
     shooter.hp=0;kill(shooter,null);
@@ -908,7 +970,7 @@ function updateUnit(u,dt){
     const b=byId(u.captureId);
     if(!b||b.team===u.team){u.captureId=null;u.dest=null;return;}
     if(dist(u,b)<radius(b)+54){
-      b.team=u.team;G.selected.delete(u.id);u.hp=0;
+      b.team=u.team;b.captured=true;G.selected.delete(u.id);u.hp=0;
       burst(b.x,b.y,30,'#57c8ff');floater(b.x,b.y-60,'🏳️ 佔領成功！','#bfe1ff');
       if(u.team==='player')eva(`🔧 已佔領敵軍「${dispName(b)}」，現在可生產該陣營兵種！`);
       beep(784,.15,'triangle',.06);renderBuildBar();updateObjective();
@@ -948,7 +1010,7 @@ function updateUnit(u,dt){
   if(u.type==='ifv'&&u.passengerType==='engineer'){
     const hurt=G.units.filter(o=>o.team===u.team&&o!==u&&!INFANTRY.has(o.type)&&o.hp<o.maxHp)
       .sort((a,b)=>dist(u,a)-dist(u,b))[0];
-    if(hurt&&dist(u,hurt)<230){
+    if(hurt&&dist(u,hurt)<230&&!u.dest){
       u.turret=Math.atan2(hurt.y-u.y,hurt.x-u.x);
       hurt.hp=Math.min(hurt.maxHp,hurt.hp+26*dt);
       if(Math.random()<dt*6)burst(hurt.x,hurt.y-14,2,'#57ff7a',50);
@@ -1011,9 +1073,9 @@ function updateHarvester(u,dt){
     u.refId=refineries.sort((a,b)=>dist(u,a)-dist(u,b))[0].id;u.state=u.load>250?'return':'seek';u.dest=null;u.path=null;
   }
   if(u.state==='seek'){
-    let ore=G.ores.find(o=>o.id===u.oreId&&o.amount>0);
+    let ore=G.ores.find(o=>o.id===u.oreId&&o.amount>=150);
     if(!ore){
-      const avail=G.ores.filter(o=>o.amount>0&&(u.team!=='player'||isExplored(o.x,o.y))).sort((a,b)=>(dist(u,a)/(a.kind==='gem'?1.6:1))-(dist(u,b)/(b.kind==='gem'?1.6:1)));
+      const avail=G.ores.filter(o=>o.amount>=150&&(u.team!=='player'||isExplored(o.x,o.y))).sort((a,b)=>(dist(u,a)/(a.kind==='gem'?1.6:1))-(dist(u,b)/(b.kind==='gem'?1.6:1)));
       ore=avail[0];u.oreId=ore?ore.id:null;u.dest=null;u.path=null;
       if(!ore){u.state='idle';return;}
     }
@@ -1068,9 +1130,9 @@ function updateBuilding(b,dt){
   }
 }
 function enemyWave(){
-  G.wave++;
   const factory=G.buildings.find(b=>b.team==='enemy'&&b.type==='factory')||G.buildings.find(b=>b.team==='enemy'&&b.type==='yard');
   if(!factory)return;
+  G.wave++;
   const n=G.wave;
   const comp=[['gi',2+n],['dog',n>=2?2:1],['tank',Math.floor(n*.8)+(n>=2?1:0)],['seal',n>=3?1:0],['ifv',n>=4?1:0]];
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
@@ -1092,9 +1154,14 @@ function update(dt){
   if(G.fogTick>.25){G.fogTick=0;updateFog();}
   // production queue (sequential, low power = slower)
   if(G.queue.length){
-    const q=G.queue[0];
-    q.t-=dt*(powerStats().ok?1:.45);
-    if(q.t<=0){G.queue.shift();spawnProduced(q.type);renderBuildBar();}
+    const seen=new Set();
+    for(const q of [...G.queue]){
+      const srcType=DEFS[q.type].tab==='infantry'?'barracks':'factory';
+      if(seen.has(srcType))continue;
+      seen.add(srcType);
+      q.t-=dt*(powerStats().ok?1:.45);
+      if(q.t<=0){G.queue=G.queue.filter(x=>x!==q);spawnProduced(q.type);renderBuildBar();}
+    }
   }
   for(const b of [...G.buildings])updateBuilding(b,dt);
   for(const u of [...G.units])if(u.hp>0)updateUnit(u,dt);
@@ -1457,7 +1524,7 @@ function drawUnit(u){
     if(u.type==='tanya'){ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';const nm=dispName(u);ctx.strokeText(nm,0,30);ctx.fillStyle='#ffe9a8';ctx.fillText(nm,0,30);}
   }
   ctx.restore();
-  hpBar(u,40);
+  if(!(u.type==='mirage'&&u.stillT>3&&u.team==='enemy'&&!G.selected.has(u.id)))hpBar(u,40);
 }
 let pointerWorld=null,dragBox=null;
 function draw(){
@@ -1585,7 +1652,7 @@ function draw(){
   if(G.started&&!G.over){
     const left=Math.max(0,G.nextWave-G.t);
     ctx.font=`900 ${13*dpr}px sans-serif`;ctx.textAlign='left';
-    const txt=G.wave===0?`🧭 探索準備期 · 第一波敵軍 ${Math.floor(left/60)}:${String(Math.ceil(left%60)).padStart(2,'0')}`:`🚨 下一波敵軍 ${Math.ceil(left)}s`;
+    const txt=G.wave===0?`🧭 探索準備期 · 第一波敵軍 ${Math.floor(Math.ceil(left)/60)}:${String(Math.ceil(left)%60).padStart(2,'0')}`:`🚨 下一波敵軍 ${Math.ceil(left)}s`;
     ctx.lineWidth=4*dpr;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(txt,10*dpr,20*dpr);
     ctx.fillStyle=left<12?'#ff8a7a':'#ffe9bd';ctx.fillText(txt,10*dpr,20*dpr);
     const pct=Math.round(100*fogExplored.reduce((a,v)=>a+v,0)/fogExplored.length);
@@ -1747,7 +1814,18 @@ canvas.addEventListener('pointerup',ev=>{
   }
   const selBuilding=[...G.selected].map(byId).find(e=>e&&isBuilding(e)&&(e.type==='barracks'||e.type==='factory'));
   if(selBuilding&&!selUnits.length){
-    selBuilding.rally={x:clamp(p.x,26,W-26),y:clamp(p.y,26,H-26)};
+    let rx=clamp(p.x,26,W-26),ry=clamp(p.y,26,H-26);
+    if(terrainBlocked(rx,ry)){
+      let best=null,bd=1e18;
+      for(let r=30;r<=420;r+=26)for(let a=0;a<Math.PI*2;a+=Math.PI/12){
+        const x=clamp(rx+Math.cos(a)*r,26,W-26),y=clamp(ry+Math.sin(a)*r,26,H-26);
+        if(terrainBlocked(x,y))continue;
+        const d=Math.hypot(x-rx,y-ry);
+        if(d<bd){bd=d;best={x,y};}
+      }
+      if(best){rx=best.x;ry=best.y;eva('🚩 集合地已移到最近的陸地');}
+    }
+    selBuilding.rally={x:rx,y:ry};
     spawnRing(selBuilding.rally.x,selBuilding.rally.y,'#ffd75e');
     eva(`🚩 「${dispName(selBuilding)}」集合地已設定，新部隊會自動前往`);
     beep(990,.09,'sine',.045);
