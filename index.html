@@ -9,14 +9,14 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#160b08;color:#f5e9d0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
   #app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#4a1710 0%,#21100b 55%,#120806 100%)}
-  header{min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 10px calc(6px);background:linear-gradient(#5a2115,#33130c);border-bottom:2px solid #c9962e;box-shadow:0 2px 10px #0008;z-index:5}
-  .logo{font-weight:900;letter-spacing:.08em;font-size:17px;white-space:nowrap;color:#ffd75e;text-shadow:0 2px 0 #7a1000,0 0 14px #ff3b0066}
-  .logo small{display:block;font-size:9px;letter-spacing:.35em;color:#f0c9a0;font-weight:700}
+  header{min-height:38px;display:flex;align-items:center;gap:6px;padding:4px 8px;background:linear-gradient(#5a2115,#33130c);border-bottom:2px solid #c9962e;box-shadow:0 2px 10px #0008;z-index:5}
+  .logo{font-weight:900;letter-spacing:.08em;font-size:15px;white-space:nowrap;color:#ffd75e;text-shadow:0 2px 0 #7a1000,0 0 14px #ff3b0066}
+  .logo small{display:none;font-size:9px;letter-spacing:.35em;color:#f0c9a0;font-weight:700}
   .stat{margin-left:auto;display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
-  .pill{background:#0009;border:1px solid #c9962e88;border-radius:999px;padding:4px 9px;font-size:13px;font-weight:800;white-space:nowrap}
+  .pill{background:#0009;border:1px solid #c9962e88;border-radius:999px;padding:3px 7px;font-size:12px;font-weight:800;white-space:nowrap}
   .pill.low{color:#ff7b6b;border-color:#ff5040;animation:blink 1s infinite}
   @keyframes blink{50%{background:#5c0d05}}
-  #objective{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#000a;font-size:13px;border-bottom:1px solid #ffffff22;min-height:30px}
+  #objective{display:flex;align-items:center;gap:6px;padding:3px 9px;background:#000a;font-size:12px;border-bottom:1px solid #ffffff22;min-height:24px}
   #objective b{color:#ffd75e;white-space:nowrap}
   #objective span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #stage{position:relative;flex:1;min-height:0;background:#23351d}
@@ -25,20 +25,20 @@
   #eva.show{opacity:1;transform:translateX(-50%) translateY(0)}
   #eva.warn{border-color:#ff5040;border-left-color:#ff5040;color:#ffe1dc;background:#2b0805e8}
   #selInfo{position:absolute;left:8px;bottom:8px;background:#000c;border:1px solid #ffffff33;border-radius:8px;padding:5px 9px;font-size:12px;pointer-events:none;max-width:70%}
-  #controls{display:flex;gap:6px;padding:7px 8px 4px;background:#1c0f0a}
-  .ctl{flex:1;border:1px solid #c9962e99;background:linear-gradient(#6b3a1e,#3d2011);color:#ffe9bd;border-radius:10px;padding:9px 2px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 #fff3,0 2px 5px #0008}
+  #controls{display:flex;gap:5px;padding:5px 6px 3px;background:#1c0f0a}
+  .ctl{flex:1;border:1px solid #c9962e99;background:linear-gradient(#6b3a1e,#3d2011);color:#ffe9bd;border-radius:9px;padding:7px 1px;font-size:12px;white-space:nowrap}font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 #fff3,0 2px 5px #0008}
   .ctl:active{transform:translateY(1px)}
   .ctl.primary{background:linear-gradient(#c62f1d,#7c1408);border-color:#ffb199;color:#fff}
   .ctl:disabled{opacity:.4}
-  #tabs{display:flex;gap:6px;padding:4px 8px 0;background:#1c0f0a}
-  .tab{flex:1;border:1px solid #ffffff2a;border-bottom:none;background:#2c1a10;color:#d8c3a5;border-radius:10px 10px 0 0;padding:7px 0;font-weight:900;font-size:14px;cursor:pointer}
+  #tabs{display:flex;gap:5px;padding:3px 6px 0;background:#1c0f0a}
+  .tab{flex:1;border:1px solid #ffffff2a;border-bottom:none;background:#2c1a10;color:#d8c3a5;border-radius:9px 9px 0 0;padding:5px 0;font-weight:900;font-size:13px;cursor:pointer}
   .tab.active{background:#4a2b16;color:#ffd75e;border-color:#c9962e}
-  #buildBar{display:flex;gap:7px;overflow-x:auto;padding:8px;background:#4a2b16;border-top:1px solid #c9962e;scrollbar-width:none;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  #buildBar{display:flex;gap:6px;overflow-x:auto;padding:6px;background:#4a2b16;border-top:1px solid #c9962e;scrollbar-width:none;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   #buildBar::-webkit-scrollbar{display:none}
-  .card{position:relative;flex:0 0 86px;height:82px;border:2px solid #8a6a35;border-radius:12px;background:linear-gradient(160deg,#3a3f45,#171a1e 70%);color:#fff;padding:5px 4px;cursor:pointer;overflow:hidden;text-align:center;box-shadow:inset 0 1px 0 #fff4,0 3px 7px #0009}
+  .card{position:relative;flex:0 0 78px;height:70px;border:2px solid #8a6a35;border-radius:12px;background:linear-gradient(160deg,#3a3f45,#171a1e 70%);color:#fff;padding:5px 4px;cursor:pointer;overflow:hidden;text-align:center;box-shadow:inset 0 1px 0 #fff4,0 3px 7px #0009}
   .card:active{transform:scale(.97)}
-  .card .icon{font-size:27px;line-height:1.15;filter:drop-shadow(0 2px 2px #000)}
-  .card .name{font-size:13px;font-weight:900;line-height:1.15}
+  .card .icon{font-size:22px;line-height:1.15;filter:drop-shadow(0 2px 2px #000)}
+  .card .name{font-size:12px;font-weight:900;line-height:1.15}
   .card .cost{font-size:12px;color:#ffd75e;font-weight:800}
   .card .req{position:absolute;inset:auto 0 0;background:#000c;color:#ffb199;font-size:10px;padding:2px}
   .card.locked{filter:grayscale(.9) brightness(.55)}
@@ -61,7 +61,8 @@
   .tiny{font-size:11px!important;color:#bfae94!important}
   .hidden{display:none!important}
   @media (max-height:560px){.how{display:none}.panel{padding:12px}.panel p{margin:4px}}
-  @media (min-width:900px){.card{flex-basis:104px}.logo{font-size:20px}}
+  @media (max-width:430px){#clock{display:none}.logo{font-size:14px}}
+  @media (min-width:900px){.card{flex-basis:104px;height:82px}.logo{font-size:20px}}
 </style>
 </head>
 <body>
@@ -82,9 +83,9 @@
     <div class="overlay" id="startOverlay">
       <div class="panel">
         <h1>紅色警戒</h1><h2>手機懷舊版</h2>
-        <p>指揮官，敵軍基地就在地圖右上方。部署<b>基地車</b>、蓋<b>發電廠</b>與<b>精煉廠</b>採礦賺錢，生產坦克、步兵、海豹部隊與譚雅，摧毀敵軍建造廠！</p>
+        <p>指揮官，敵軍基地就在地圖上方。部署<b>基地車</b>、蓋<b>發電廠</b>與<b>精煉廠</b>採礦賺錢，生產坦克、步兵、海豹部隊與譚雅，摧毀敵軍建造廠！</p>
         <div class="how">
-          <div><b>👆 點部隊</b><br>再點地圖移動，點敵人攻擊</div>
+          <div><b>👆 點部隊</b><br>再點地圖移動（交戰中也叫得回來），點敵人攻擊</div>
           <div><b>⬜ 拖曳空地</b><br>框選一整支部隊</div>
           <div><b>🏗️ 點建築卡</b><br>再點地圖決定位置</div>
           <div><b>🚀 一鍵進攻</b><br>「全軍攻擊基地」最省事</div>
@@ -95,7 +96,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 建議橫向遊玩 · 採礦車會自動採礦</p>
+        <p class="tiny">同人懷舊小品 · 直向遊玩最佳 · 點 ⛶ 全螢幕更寬敞</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -110,7 +111,8 @@
     <button class="ctl primary hidden" id="deployBtn">🏗️ 部署基地車</button>
     <button class="ctl" id="selectAllBtn">🎖️ 全選部隊</button>
     <button class="ctl primary" id="attackBaseBtn">🚀 全軍攻擊基地</button>
-    <button class="ctl" id="stopBtn">✋ 停止</button>
+    <button class="ctl" id="retreatBtn">🏃 撤退</button>
+    <button class="ctl" id="fullBtn" title="全螢幕">⛶</button>
     <button class="ctl" id="pauseBtn">⏸️</button>
     <button class="ctl" id="soundBtn">🔊</button>
   </div>
@@ -124,7 +126,7 @@
 </div>
 <script>
 "use strict";
-const W=1200,H=800;
+const W=820,H=1240;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -145,7 +147,7 @@ const DEFS={
   tanya:{kind:'unit',name:'譚雅',icon:'⭐',cost:1000,hp:300,speed:80,r:15,dmg:34,range:165,rate:.3,build:7,tab:'infantry',req:'barracks',desc:'特種兵·炸建築',limit:1,buildingDmg:260},
   tank:{kind:'unit',name:'犀牛坦克',icon:'🛡️',cost:900,hp:560,speed:64,r:22,dmg:46,range:185,rate:1.15,build:7,tab:'vehicle',req:'factory',desc:'主力裝甲',splash:34},
   harvester:{kind:'unit',name:'採礦車',icon:'🚚',cost:1200,hp:760,speed:52,r:23,dmg:0,range:0,rate:1,build:8,tab:'vehicle',req:'factory',desc:'自動採礦'},
-  mcv:{kind:'unit',name:'基地車',icon:'🏗️',cost:0,hp:900,speed:42,r:27,dmg:0,range:0,rate:1,build:0,desc:'部署成建造廠'}
+  mcv:{kind:'unit',name:'基地車',icon:'🏗️',cost:0,hp:900,speed:56,r:27,dmg:0,range:0,rate:1,build:0,desc:'部署成建造廠'}
 };
 const TAB_ITEMS={build:['power','refinery','barracks','factory'],infantry:['gi','seal','tanya'],vehicle:['tank','harvester'],defense:['turret','pillbox']};
 const DIFF={easy:{money:8000,wave:95,hp:.8,label:'簡單'},normal:{money:6500,wave:75,hp:1,label:'正常'},hard:{money:5500,wave:58,hp:1.25,label:'困難'}};
@@ -163,14 +165,14 @@ function makeTerrain(){
   // dirt patches
   for(let i=0;i<46;i++){c.fillStyle=`rgba(139,105,62,${rand(.1,.28)})`;c.beginPath();c.ellipse(Math.random()*W,Math.random()*H,rand(24,95),rand(12,42),Math.random()*3,0,7);c.fill();}
   // river top-left to center-top (decorative, away from main road)
-  c.strokeStyle='#2d6f8e';c.lineWidth=54;c.lineCap='round';c.beginPath();c.moveTo(-30,120);c.bezierCurveTo(260,60,420,190,700,90);c.stroke();
-  c.strokeStyle='#4fa3c4';c.lineWidth=38;c.beginPath();c.moveTo(-30,120);c.bezierCurveTo(260,60,420,190,700,90);c.stroke();
+  c.strokeStyle='#2d6f8e';c.lineWidth=52;c.lineCap='round';c.beginPath();c.moveTo(55,-30);c.bezierCurveTo(120,180,30,380,95,600);c.stroke();
+  c.strokeStyle='#4fa3c4';c.lineWidth=36;c.beginPath();c.moveTo(55,-30);c.bezierCurveTo(120,180,30,380,95,600);c.stroke();
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;
-  for(let i=0;i<22;i++){const x=rand(0,660),y=95+Math.sin(x/130)*38+rand(-14,14);c.beginPath();c.moveTo(x,y);c.lineTo(x+rand(18,44),y);c.stroke();}
+  for(let i=0;i<22;i++){const y=rand(0,580),x=62+Math.sin(y/130)*30+rand(-12,12);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+rand(18,44));c.stroke();}
   // main road player -> enemy
-  c.strokeStyle='#8a7a5c';c.lineWidth=58;c.beginPath();c.moveTo(90,700);c.bezierCurveTo(420,610,700,430,1030,180);c.stroke();
-  c.strokeStyle='#a08a64';c.lineWidth=46;c.beginPath();c.moveTo(90,700);c.bezierCurveTo(420,610,700,430,1030,180);c.stroke();
-  c.strokeStyle='rgba(255,240,190,.75)';c.lineWidth=4;c.setLineDash([26,24]);c.beginPath();c.moveTo(90,700);c.bezierCurveTo(420,610,700,430,1030,180);c.stroke();c.setLineDash([]);
+  c.strokeStyle='#8a7a5c';c.lineWidth=56;c.beginPath();c.moveTo(190,1160);c.bezierCurveTo(330,900,430,560,620,230);c.stroke();
+  c.strokeStyle='#a08a64';c.lineWidth=44;c.beginPath();c.moveTo(190,1160);c.bezierCurveTo(330,900,430,560,620,230);c.stroke();
+  c.strokeStyle='rgba(255,240,190,.75)';c.lineWidth=4;c.setLineDash([26,24]);c.beginPath();c.moveTo(190,1160);c.bezierCurveTo(330,900,430,560,620,230);c.stroke();c.setLineDash([]);
   // grid hint
   c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;
   for(let x=0;x<=W;x+=50){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
@@ -185,24 +187,24 @@ function newGame(){
      buildings:[],units:[],bullets:[],particles:[],floaters:[],selected:new Set(),placing:null,queue:[],tab:'build',
      ores:[],trees:[],msgTimer:0,shake:0,objective:0};
   // ore fields: player, center (rich), enemy
-  const fields=[[300,610,16],[600,400,22],[900,250,14],[430,300,10]];
+  const fields=[[360,1000,16],[420,640,22],[300,330,13],[640,820,10]];
   for(const [fx,fy,n] of fields)for(let i=0;i<n;i++)G.ores.push({id:uid++,x:fx+rand(-78,78),y:fy+rand(-52,52),amount:rand(900,1600),max:1600,seed:Math.random()*9});
-  for(let i=0;i<70;i++){const x=rand(30,W-30),y=rand(30,H-30);if(Math.hypot(x-170,y-650)>150&&Math.hypot(x-1030,y-170)>170)G.trees.push({x,y,s:rand(.7,1.35),seed:Math.random()*9});}
+  for(let i=0;i<70;i++){const x=rand(30,W-30),y=rand(30,H-30);if(Math.hypot(x-200,y-1080)>160&&Math.hypot(x-600,y-210)>190&&x>130)G.trees.push({x,y,s:rand(.7,1.35),seed:Math.random()*9});}
   // player start
-  addUnit('mcv','player',180,650);
-  addUnit('gi','player',255,610);addUnit('gi','player',275,660);addUnit('gi','player',235,700);
-  addUnit('tank','player',300,700);
+  addUnit('mcv','player',200,1080);
+  addUnit('gi','player',285,1030);addUnit('gi','player',305,1090);addUnit('gi','player',260,1140);
+  addUnit('tank','player',340,1140);
   // enemy base
-  addBuilding('yard','enemy',1040,165,true);
-  addBuilding('power','enemy',945,105,true);
-  addBuilding('refinery','enemy',950,245,true);
-  addBuilding('barracks','enemy',1110,275,true);
-  addBuilding('factory','enemy',900,150,true);
-  addBuilding('turret','enemy',905,330,true);
-  addBuilding('turret','enemy',1085,70,true);
-  addUnit('gi','enemy',930,360);addUnit('gi','enemy',970,390);addUnit('gi','enemy',880,300);
-  addUnit('tank','enemy',990,350);addUnit('tank','enemy',860,390);
-  addUnit('harvester','enemy',920,275);
+  addBuilding('yard','enemy',625,175,true);
+  addBuilding('power','enemy',475,100,true);
+  addBuilding('refinery','enemy',600,330,true);
+  addBuilding('barracks','enemy',725,305,true);
+  addBuilding('factory','enemy',465,220,true);
+  addBuilding('turret','enemy',450,355,true);
+  addBuilding('turret','enemy',735,95,true);
+  addUnit('gi','enemy',500,450);addUnit('gi','enemy',565,475);addUnit('gi','enemy',435,410);
+  addUnit('tank','enemy',630,460);addUnit('tank','enemy',500,530);
+  addUnit('harvester','enemy',545,395);
   for(const u of G.units)if(u.team==='enemy'&&u.type!=='harvester'){u.guard={x:u.x,y:u.y};}
   updateHUD();renderBuildBar();updateObjective();
 }
@@ -216,7 +218,7 @@ function addUnit(type,team,x,y){
   const def=DEFS[type];
   const u={id:uid++,type,team,x,y,hp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),maxHp:def.hp*(team==='enemy'?DIFF[difficulty].hp:1),
            angle:team==='player'?-0.6:2.4,turret:team==='player'?-0.6:2.4,cool:rand(0,.3),dest:null,targetId:null,attackMove:false,
-           guard:null,state:'idle',load:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9};
+           guard:null,retreat:false,state:'idle',load:0,oreId:null,refId:null,mineTimer:0,flash:0,walk:Math.random()*9};
   G.units.push(u);return u;
 }
 function byId(id){return G.units.find(u=>u.id===id)||G.buildings.find(b=>b.id===id)||null;}
@@ -258,7 +260,7 @@ function updateObjective(){
   else if(!hasBuilding('refinery'))text='蓋精煉廠，採礦車會自動賺錢 ⛏️';
   else if(!hasBuilding('barracks')&&!hasBuilding('factory'))text='蓋兵營或戰車工廠，開始組軍';
   else if(G.units.filter(u=>u.team==='player'&&DEFS[u.type].dmg>0).length<8)text='生產部隊（坦克＋海豹＋譚雅），守住敵軍波次';
-  else text='全軍進攻！摧毀右上方敵軍建造廠 🚀';
+  else text='全軍進攻！摧毀上方敵軍建造廠 🚀';
   $('objText').textContent=text;
 }
 function reqText(type){
@@ -332,7 +334,7 @@ function orderMove(units,x,y,attackMove=true,target=null){
     if(u.type==='harvester')return;
     const a=(i/Math.max(1,units.length))*Math.PI*2,off=units.length>1?Math.min(70,18+units.length*4):0;
     u.dest={x:clamp(x+Math.cos(a)*off,24,W-24),y:clamp(y+Math.sin(a)*off,24,H-24)};
-    u.attackMove=attackMove;u.targetId=target?target.id:null;u.guard=null;
+    u.attackMove=attackMove;u.targetId=target?target.id:null;u.guard=null;u.retreat=!attackMove&&!target;
   });
   spawnRing(x,y,target?'#ff5040':'#57c8ff');
   beep(880,.06,'sine',.035);
@@ -340,6 +342,9 @@ function orderMove(units,x,y,attackMove=true,target=null){
 function deployMCV(){
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
   if(!mcv||G.over)return;
+  if(mcv.x<60||mcv.x>W-60||mcv.y<55||mcv.y>H-55){eva('⚠️ 太靠地圖邊緣，開到空曠處再部署',true);return;}
+  if(G.ores.some(o=>o.amount>0&&Math.hypot(o.x-mcv.x,o.y-mcv.y)<32)){eva('⚠️ 這裡是礦區，開到空曠處再部署',true);return;}
+  if(G.buildings.some(b=>Math.abs(b.x-mcv.x)<(b.w+96)/2+8&&Math.abs(b.y-mcv.y)<(b.h+76)/2+8)){eva('⚠️ 位置被建築擋住，換個空曠處部署',true);return;}
   G.units=G.units.filter(u=>u!==mcv);G.selected.delete(mcv.id);
   const yard=addBuilding('yard','player',mcv.x,mcv.y,false);yard.construct=2.5;yard.constructMax=2.5;
   burst(mcv.x,mcv.y,26,'#ffd75e');eva('🏭 建造廠部署中…接著蓋發電廠！');
@@ -355,9 +360,22 @@ $('attackBaseBtn').onclick=()=>{
   selectUnits(c);orderMove(c,yard.x,yard.y+90,true,yard);
   eva('🚀 全軍攻擊敵軍基地！');if(navigator.vibrate)navigator.vibrate(30);
 };
-$('stopBtn').onclick=()=>{
-  for(const id of G.selected){const u=byId(id);if(u&&!isBuilding(u)){u.dest=null;u.targetId=null;u.attackMove=false;}}
-  eva('✋ 部隊停止');
+$('retreatBtn').onclick=()=>{
+  let units=[...G.selected].map(byId).filter(e=>e&&!isBuilding(e)&&DEFS[e.type].dmg>0);
+  if(!units.length)units=combatUnits();
+  if(!units.length){eva('⚠️ 還沒有部隊可以撤退',true);return;}
+  const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
+  const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
+  const home=yard||mcv||{x:200,y:1080};
+  selectUnits(units);
+  orderMove(units,home.x+40,home.y-70,false,null);
+  eva(`🏃 ${units.length} 個單位撤回基地！`);
+};
+$('fullBtn').onclick=()=>{
+  initAudio();
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>eva('⚠️ 這個瀏覽器不支援全螢幕',true));
+  setTimeout(resize,350);
 };
 $('pauseBtn').onclick=e=>{G.paused=!G.paused;e.target.textContent=G.paused?'▶️':'⏸️';eva(G.paused?'⏸️ 已暫停':'▶️ 繼續作戰');};
 $('soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊':'🔇';if(soundOn){initAudio();beep(880,.08);}};
@@ -372,7 +390,7 @@ function canPlace(type,x,y){
     if(Math.abs(b.x-x)<(b.w+def.w)/2+10&&Math.abs(b.y-y)<(b.h+def.h)/2+10)return '位置被建築擋住';
   }
   for(const o of G.ores)if(o.amount>0&&Math.hypot(o.x-x,o.y-y)<24)return '不能蓋在礦區上';
-  if(y<205&&x<700)return '不能蓋在河裡';
+  if(x<125&&y<620)return '不能蓋在河裡';
   return '';
 }
 function placeBuilding(type,x,y){
@@ -461,7 +479,7 @@ function fire(shooter,target){
 function moveToward(u,x,y,dt,stopDist=4){
   const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);
   if(d<=stopDist)return true;
-  const sp=DEFS[u.type].speed*(powerStats().ok||u.team==='enemy'?1:.92);
+  const sp=DEFS[u.type].speed*(powerStats().ok||u.team==='enemy'?1:.92)*(u.retreat?1.3:1);
   const step=Math.min(d,sp*dt);
   u.x+=dx/d*step;u.y+=dy/d*step;
   u.angle=Math.atan2(dy,dx);u.walk+=dt*sp*.14;
@@ -573,7 +591,7 @@ function enemyWave(){
   const comp=[['gi',2+n],['tank',Math.floor(n*.8)+ (n>=2?1:0)],['seal',n>=3?1:0]];
   const yard=G.buildings.find(b=>b.team==='player'&&b.type==='yard');
   const mcv=G.units.find(u=>u.team==='player'&&u.type==='mcv');
-  const goal=yard||mcv||{x:180,y:650};
+  const goal=yard||mcv||{x:200,y:1080};
   let i=0;
   for(const [type,count] of comp)for(let k=0;k<count;k++){
     const u=addUnit(type,'enemy',factory.x+rand(-50,10),factory.y+70+i*8);
@@ -955,11 +973,12 @@ canvas.addEventListener('pointerup',ev=>{
   }
   dragBox=null;
   // tap enemy -> attack (if we have selected combat units)
-  const selUnits=[...G.selected].map(byId).filter(e=>e&&!isBuilding(e)&&DEFS[e.type].dmg>0);
+  const selUnits=[...G.selected].map(byId).filter(e=>e&&!isBuilding(e)&&(DEFS[e.type].dmg>0||e.type==='mcv'));
+  const selCombat=selUnits.filter(u=>DEFS[u.type].dmg>0);
   const enemy=[...G.units,...G.buildings].filter(e=>e.team==='enemy')
     .sort((a,b)=>dist(p,a)-dist(p,b))[0];
-  if(enemy&&dist(p,enemy)<radius(enemy)+30&&selUnits.length){
-    orderMove(selUnits,enemy.x,enemy.y,true,enemy);
+  if(enemy&&dist(p,enemy)<radius(enemy)+30&&selCombat.length){
+    orderMove(selCombat,enemy.x,enemy.y,true,enemy);
     eva(`🎯 攻擊「${DEFS[enemy.type].name}」！`);
     updateHUD();return;
   }
@@ -967,14 +986,15 @@ canvas.addEventListener('pointerup',ev=>{
   const own=[...G.units,...G.buildings].filter(e=>e.team==='player')
     .sort((a,b)=>dist(p,a)-dist(p,b))[0];
   if(own&&dist(p,own)<radius(own)+26){
-    if(own.type==='mcv'){selectUnits([own]);eva('🏗️ 基地車已選取，點下方「部署基地車」');}
+    if(own.type==='mcv'){selectUnits([own]);eva('🏗️ 基地車已選取：點地圖移動，位置滿意再點「部署基地車」');}
     else if(isBuilding(own)){G.selected=new Set([own.id]);eva(`🏭 「${DEFS[own.type].name}」 HP ${Math.ceil(own.hp)}/${Math.ceil(own.maxHp)}`);updateHUD();}
     else{selectUnits([own]);eva(`🎖️ 已選「${DEFS[own.type].name}」，點地圖移動 / 點敵人攻擊`);}
     return;
   }
   // tap ground -> move selected
   if(selUnits.length){
-    orderMove(selUnits,clamp(p.x,24,W-24),clamp(p.y,24,H-24),true,null);
+    // plain move order: units disengage and go there, even mid-combat
+    orderMove(selUnits,clamp(p.x,24,W-24),clamp(p.y,24,H-24),false,null);
     updateHUD();
   }
 });
