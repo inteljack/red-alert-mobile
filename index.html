@@ -134,7 +134,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.7 · 兵種語音音效 · 坦克造型</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.8 · 譚雅 C4 · 光稜光束</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -280,6 +280,17 @@ function terrainBlockedFor(u,x,y){
   if(u&&(DEFS[u.type].flying||canSwim(u)))return false;
   return terrainBlocked(x,y);
 }
+function snapLand(u,x,y){
+  if(!terrainBlockedFor(u,x,y))return{x,y};
+  let best=null,bd=1e18;
+  for(let r=22;r<=480;r+=22)for(let a=0;a<Math.PI*2;a+=Math.PI/10){
+    const nx=clamp(x+Math.cos(a)*r,24,W-24),ny=clamp(y+Math.sin(a)*r,24,H-24);
+    if(terrainBlockedFor(u,nx,ny))continue;
+    const d=Math.hypot(nx-x,ny-y);
+    if(d<bd){bd=d;best={x:nx,y:ny};}
+  }
+  return best||{x,y};
+}
 function terrainBlocked(x,y){
   if(y>RIVER.y0&&y<RIVER.y1&&!onBridge(x,y))return true;
   for(const pl of PLATEAUS){
@@ -357,7 +368,7 @@ function newGame(){
   uid=1;
   const d=DIFF[difficulty];
   G={t:0,money:d.money,started:false,over:false,paused:false,wave:0,nextWave:d.firstWave,kills:0,earned:0,
-     buildings:[],units:[],bullets:[],particles:[],floaters:[],selected:new Set(),placing:null,queue:[],tab:'build',
+     buildings:[],units:[],bullets:[],beams:[],particles:[],floaters:[],selected:new Set(),placing:null,queue:[],tab:'build',
      ores:[],trees:[],msgTimer:0,shake:0,objective:0,bridges:BRIDGES_DEF.map(b=>({...b}))};
   fogExplored=new Uint8Array(FCOLS*FROWS);fogVisible=new Uint8Array(FCOLS*FROWS);
   cam={x:1600,y:4100,zoom:1};
@@ -849,6 +860,7 @@ function nearestEnemy(e,maxRange){
   let best=null,bd=maxRange;
   for(const o of enemiesOf(e.team)){
     if(isBuilding(o)&&o.construct>0&&o.team==='player')continue;
+    if(o.c4&&o.c4.sourceId===e.id)continue; // Tanya won't walk back to her own charge
     if(!canAttack(e,o))continue;
     if(o.type==='mirage'&&o.stillT>3&&dist(e,o)>150)continue;
     const d=dist(e,o)-radius(o);
@@ -921,6 +933,19 @@ function fire(shooter,target){
     shooter.hp=0;kill(shooter,null);
     return;
   }
+  // Tanya C4: must touch the building, plant charge, 5s fuse
+  if(shooter.type==='tanya'&&shooter.faction!=='soviet'&&isBuilding(target)){
+    if(target.c4)return;
+    target.c4={t:5,team:shooter.team,sourceId:shooter.id,lastSec:5};
+    floater(target.x,target.y-target.h/2-24,'💣 C4 已安裝！5','#ff5040');
+    if(shooter.team==='player')eva('💣 譚雅已安裝 C4，5 秒後爆炸，快撤離！');
+    beep(1560,.1,'square',.05);setTimeout(()=>beep(1560,.1,'square',.05),160);
+    shooter.targetId=null;
+    const away=Math.atan2(shooter.y-target.y,shooter.x-target.x);
+    setDest(shooter,shooter.x+Math.cos(away)*260,shooter.y+Math.sin(away)*260);
+    shooter.attackMove=false;
+    return;
+  }
   // dog melee
   if(shooter.type==='dog'){
     burst(target.x,target.y,8,'#ff8a7a',90);
@@ -945,6 +970,23 @@ function fire(shooter,target){
     else if(shooter.passengerType==='tesla'){dmg=58;}
     else if(shooter.passengerType==='rocket'){dmg=44;splash=30;}
     else if(shooter.passengerType==='gi')dmg=17;
+  }
+  if(shooter.type==='prism'||shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')){
+    const tesla=shooter.type!=='prism';
+    G.beams.push({x1:sx,y1:sy,x2:target.x,y2:target.y,t:0,ttl:tesla?.22:.38,tesla});
+    burst(target.x,target.y,tesla?8:14,tesla?'#ffe45e':'#7df9ff',130);
+    fireSound(shooter);
+    if(splash){
+      for(const e of [...G.units,...G.buildings])if(e.team!==shooter.team&&dist(e,target)<splash+radius(e)*.4)damage(e,dmg,shooter);
+    }else{
+      damage(target,dmg,shooter);
+      if(tesla){
+        const near=enemiesOf(shooter.team).filter(e=>e!==target&&dist(e,target)<150).sort((a,b)=>dist(a,target)-dist(b,target))[0];
+        if(near){G.beams.push({x1:target.x,y1:target.y,x2:near.x,y2:near.y,t:0,ttl:.2,tesla:true});
+          burst(near.x,near.y,6,'#ffe45e',90);damage(near,dmg*.5,shooter);}
+      }
+    }
+    return;
   }
   G.bullets.push({x:sx,y:sy,targetId:target.id,tx:target.x,ty:target.y,speed:isShell?460:660,dmg,splash,team:shooter.team,shell:isShell,t:0,sourceId:shooter.id,
     color:shooter.type==='prism'?'#7df9ff':shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')?'#ffe45e':null,
@@ -1017,7 +1059,10 @@ function findPath(u,tx,ty){
   return out;
 }
 function setDest(u,x,y){
-  u.dest={x,y};u.path=findPath(u,x,y);u.stuckT=0;u.lastX=u.x;u.lastY=u.y;
+  // each unit obeys its own terrain rules: ground units get the nearest land point,
+  // swimmers/flyers keep the exact destination
+  const p=snapLand(u,x,y);
+  u.dest=p;u.path=findPath(u,p.x,p.y);u.stuckT=0;u.lastX=u.x;u.lastY=u.y;
 }
 function followPath(u,dt,stopDist=10){
   if(!u.dest)return true;
@@ -1145,7 +1190,8 @@ function updateUnit(u,dt){
   }
   if(target){
     const d=dist(u,target)-radius(target);
-    const rng=effRange(u)*(elevAt(u.x,u.y)>elevAt(target.x,target.y)?1.25:1);
+    let rng=effRange(u)*(elevAt(u.x,u.y)>elevAt(target.x,target.y)?1.25:1);
+    if(u.type==='tanya'&&u.faction!=='soviet'&&isBuilding(target))rng=44; // C4 needs contact
     u.turret=Math.atan2(target.y-u.y,target.x-u.x);
     if(d>rng*.92&&!(u.type==='gi'&&u.deployed)){
       moveToward(u,target.x,target.y,dt,rng*.82+radius(target));
@@ -1214,6 +1260,20 @@ function updateHarvester(u,dt){
 }
 function updateBuilding(b,dt){
   b.flash=Math.max(0,b.flash-dt);b.cool-=dt;
+  if(b.c4&&b.hp>0){
+    b.c4.t-=dt;
+    if(Math.sin(G.t*14)>0)b.flash=Math.max(b.flash,.08);
+    const sec=Math.ceil(b.c4.t);
+    if(sec<b.c4.lastSec&&sec>0){b.c4.lastSec=sec;floater(b.x,b.y-b.h/2-24,'💣 '+sec,'#ff5040');beep(1560,.07,'square',.04);}
+    if(b.c4.t<=0){
+      const src=b.c4.sourceId?byId(b.c4.sourceId):null,team=b.c4.team;
+      b.c4=null;
+      explosion(b.x,b.y,true);
+      for(const e of [...G.units])if(e.team!==team&&dist(e,b)<130)damage(e,160,src);
+      damage(b,9999,src);
+      eva('💥 C4 爆炸！');
+    }
+  }
   if(b.construct>0){
     b.construct-=dt;
     if(b.construct<=0){
@@ -1292,15 +1352,43 @@ function update(dt){
   for(const u of G.units){
     u.x=clamp(u.x,18,W-18);u.y=clamp(u.y,18,H-18);
     if(DEFS[u.type].flying)continue;
+    // safety: a ground unit must never end up standing in river/cliff terrain
+    if(terrainBlockedFor(u,u.x,u.y)){
+      const p=snapLand(u,u.x,u.y);u.x=p.x;u.y=p.y;
+      if(u.dest)u.path=findPath(u,u.dest.x,u.dest.y);
+    }
     for(const b of G.buildings){
       const dx=u.x-b.x,dy=u.y-b.y;
       if(Math.abs(dx)<b.w/2+10&&Math.abs(dy)<b.h/2+10){
-        if(Math.abs(dx)/(b.w/2)>Math.abs(dy)/(b.h/2))u.x=b.x+Math.sign(dx||1)*(b.w/2+11);
-        else u.y=b.y+Math.sign(dy||1)*(b.h/2+11);
+        const px=Math.abs(dx)/(b.w/2)>Math.abs(dy)/(b.h/2)?b.x+Math.sign(dx||1)*(b.w/2+11):u.x;
+        const py=Math.abs(dx)/(b.w/2)>Math.abs(dy)/(b.h/2)?u.y:b.y+Math.sign(dy||1)*(b.h/2+11);
+        if(!terrainBlockedFor(u,px,py)){u.x=px;u.y=py;}
       }
     }
   }
   // bullets
+  for(const bm of G.beams){
+    const a=1-bm.t/bm.ttl;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    if(bm.tesla){
+      ctx.strokeStyle=`rgba(255,228,94,${a})`;ctx.lineWidth=3;ctx.shadowColor='#ffe45e';ctx.shadowBlur=10;
+      ctx.beginPath();ctx.moveTo(bm.x1,bm.y1);
+      const seg=7;
+      for(let i=1;i<seg;i++){
+        const f=i/seg;
+        ctx.lineTo(bm.x1+(bm.x2-bm.x1)*f+rand(-13,13),bm.y1+(bm.y2-bm.y1)*f+rand(-13,13));
+      }
+      ctx.lineTo(bm.x2,bm.y2);ctx.stroke();
+    }else{
+      ctx.strokeStyle=`rgba(87,200,255,${a*.55})`;ctx.lineWidth=11;ctx.shadowColor='#57c8ff';ctx.shadowBlur=18;
+      ctx.beginPath();ctx.moveTo(bm.x1,bm.y1);ctx.lineTo(bm.x2,bm.y2);ctx.stroke();
+      ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(bm.x1,bm.y1);ctx.lineTo(bm.x2,bm.y2);ctx.stroke();
+      ctx.fillStyle=`rgba(190,240,255,${a})`;
+      ctx.beginPath();ctx.arc(bm.x2,bm.y2,15*a+4,0,7);ctx.fill();
+    }
+    ctx.restore();
+  }
   for(const bl of G.bullets){
     bl.t+=dt;
     const target=byId(bl.targetId);
@@ -1324,6 +1412,8 @@ function update(dt){
     }else{bl.x+=dx/d*step;bl.y+=dy/d*step;}
   }
   G.bullets=G.bullets.filter(b=>!b.dead&&b.t<3);
+  for(const bm of G.beams)bm.t+=dt;
+  G.beams=G.beams.filter(bm=>bm.t<bm.ttl);
   G.units=G.units.filter(u=>u.hp>0);
   G.buildings=G.buildings.filter(b=>b.hp>0);
   for(const p of G.particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;p.vx*=.985;}
@@ -1420,6 +1510,13 @@ function drawBuilding(b){
     if(def.dmg){ctx.strokeStyle='rgba(255,80,64,.55)';ctx.lineWidth=2.5;ctx.setLineDash([10,9]);
       ctx.beginPath();ctx.arc(0,0,def.range,0,7);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='rgba(255,80,64,.06)';ctx.beginPath();ctx.arc(0,0,def.range,0,7);ctx.fill();}}
+  if(b.c4){
+    if(Math.sin(G.t*14)>0){ctx.fillStyle='rgba(255,40,20,.38)';rr(ctx,-w/2-4,-h/2-4,w+8,h+8,9);ctx.fill();}
+    ctx.font='900 22px sans-serif';ctx.textAlign='center';
+    ctx.fillText('💣',0,-h/2-14);
+    ctx.font='900 17px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';
+    ctx.strokeText(Math.ceil(b.c4.t),0,6);ctx.fillStyle='#ff5040';ctx.fillText(Math.ceil(b.c4.t),0,6);
+  }
   if(b.type==='turret'&&b.team==='player'&&b.construct<=0&&!powerStats().ok){
     ctx.font='900 20px sans-serif';ctx.textAlign='center';ctx.fillText('⚡🚫',0,-h/2-16);
   }
