@@ -134,7 +134,7 @@
           <button data-diff="hard">🔥 困難</button>
         </div>
         <button class="big" id="startBtn">開始作戰</button>
-        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.6 · 軍事風介面</p>
+        <p class="tiny">同人懷舊小品 · 盟軍與蘇聯版 v4.7 · 兵種語音音效 · 坦克造型</p>
       </div>
     </div>
     <div class="overlay hidden" id="endOverlay">
@@ -543,9 +543,118 @@ function noiseBurst(dur=.35,vol=.12){
   src.connect(f).connect(g).connect(audio.destination);src.start();
 }
 
+// ---------- Unit voices & weapon sounds ----------
+let lastVoiceAt=0,lastAckAt=0;const lastFireSfx={};
+function voice(text,pitch=1,rate=1.05){
+  if(!soundOn||!('speechSynthesis' in window))return;
+  const now=performance.now();
+  if(now-lastVoiceAt<850)return;
+  lastVoiceAt=now;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.pitch=pitch;u.rate=rate;u.volume=.9;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('en'));
+    if(vs.length)u.voice=vs[0];
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function noiseSfx(dur,vol,freq,type='lowpass',slideTo=0){
+  if(!soundOn||!audio)return;
+  const n=Math.max(1,audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=audio.createBufferSource(),g=audio.createGain(),f=audio.createBiquadFilter(),t=audio.currentTime;
+  src.buffer=buf;f.type=type;f.frequency.setValueAtTime(freq,t);
+  if(slideTo)f.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f).connect(g).connect(audio.destination);src.start();
+}
+function barkSfx(times=2){
+  for(let i=0;i<times;i++)setTimeout(()=>{
+    beep(520,.09,'sawtooth',.07,-340);noiseSfx(.07,.05,1600,'bandpass',700);
+  },i*170);
+}
+function zapSfx(big=false){
+  beep(big?1500:1900,big?.34:.2,'sawtooth',.045,big?-1250:-1550);
+  noiseSfx(big?.3:.16,.035,5200,'highpass');
+  setTimeout(()=>beep(2400,.1,'square',.02,-1900),40);
+}
+function boomSfx(big=false){
+  noiseSfx(big?.5:.32,big?.16:.1,big?300:420,'lowpass',70);
+  beep(big?58:74,big?.4:.26,'sine',.09,-28);
+}
+function rumbleSfx(deep=false){
+  beep(deep?52:66,.55,'sawtooth',.05,deep?16:22);
+  noiseSfx(.5,.028,220,'lowpass');
+}
+const SELECT_LINES={
+  gi:u=>u.faction==='soviet'?['For the Union!','Conscript reporting!','Da, comrade!']:['Sir, yes sir!','Reporting!','Ready, sir!'],
+  seal:u=>u.faction==='soviet'?['For the Motherland!','I will die for the cause!']:['SEAL reporting!','I got a present for ya!','Hooyah!'],
+  tanya:u=>u.faction==='soviet'?['Yuri is here.','My mind is yours.','Yes, master.']:["Let's rock!",'Shake it, baby!','Tanya here!'],
+  engineer:()=>['Engineering!','I have the tools!','On my way!'],
+  tesla:()=>['Charging up!','Tesla trooper ready!','Feel the power!'],
+  rocket:()=>['Rocket soldier ready!','Up and away!'],
+  tank:u=>u.faction==='soviet'?['Rhino tank reporting!']:['Armored division!','Grizzly reporting!'],
+  prism:()=>['Prism tank ready!','Light is my weapon!'],
+  mirage:()=>['Mirage tank, standing by.'],
+  apoc:()=>['Apocalypse ready!','The instrument of doom!'],
+  ifv:()=>['IFV ready!','Transport standing by!'],
+  harvester:()=>['Harvester ready.'],
+  mcv:()=>['Construction vehicle ready.']
+};
+function selectSound(u){
+  if(!u||u.team!=='player')return;
+  initAudio();
+  if(u.type==='dog'){barkSfx(2);return;}
+  if(['tank','apoc','mcv','harvester'].includes(u.type))rumbleSfx(u.type==='apoc'||u.faction==='soviet');
+  if(u.type==='prism')zapSfx(false);
+  if(u.type==='mirage')noiseSfx(.3,.03,3000,'highpass');
+  if(u.type==='tesla')zapSfx(false);
+  const lines=SELECT_LINES[u.type];
+  if(lines){const arr=lines(u);voice(arr[Math.floor(Math.random()*arr.length)],
+    u.type==='tanya'&&u.faction!=='soviet'?1.35:u.faction==='soviet'?.72:.95);}
+}
+const ACK_LINES={
+  gi:u=>u.faction==='soviet'?'Moving out, comrade!':'Moving out!',
+  seal:u=>u.faction==='soviet'?'I go!':'On my way!',
+  tanya:u=>u.faction==='soviet'?'As you wish.':'You got it!',
+  engineer:()=>'On my way!',tesla:()=>'Advancing!',rocket:()=>'Flying out!',
+  tank:()=>'Rolling out!',prism:()=>'Refracting light!',mirage:()=>'Moving.',
+  apoc:()=>'It will be a wasteland!',ifv:()=>'Moving!',harvester:()=>'Rolling.',mcv:()=>'Moving to position.'
+};
+function ackSound(u){
+  if(!u||u.team!=='player')return;
+  const now=performance.now();
+  if(now-lastAckAt<1600||now-lastVoiceAt<500)return;
+  lastAckAt=now;
+  if(u.type==='dog'){barkSfx(1);return;}
+  const fn=ACK_LINES[u.type];
+  if(fn)voice(fn(u),u.type==='tanya'&&u.faction!=='soviet'?1.35:u.faction==='soviet'?.72:.95,1.1);
+}
+function fireSound(shooter){
+  if(!soundOn||!audio)return;
+  const key=shooter.type,now=performance.now();
+  if(lastFireSfx[key]&&now-lastFireSfx[key]<110)return;
+  lastFireSfx[key]=now;
+  switch(shooter.type){
+    case 'prism':zapSfx(true);break;
+    case 'tesla':zapSfx(false);break;
+    case 'tank':boomSfx(shooter.faction==='soviet');break;
+    case 'apoc':boomSfx(true);setTimeout(()=>boomSfx(true),130);break;
+    case 'mirage':boomSfx(false);break;
+    case 'rocket':noiseSfx(.45,.05,900,'bandpass',2600);break;
+    case 'dog':barkSfx(1);break;
+    case 'tanya':noiseSfx(.07,.055,3400,'highpass');setTimeout(()=>noiseSfx(.07,.05,3400,'highpass'),90);break;
+    case 'seal':noiseSfx(.16,.04,2800,'highpass');break;
+    case 'ifv':noiseSfx(.12,.035,2400,'highpass');break;
+    case 'turret':case 'pillbox':noiseSfx(.1,.032,2200,'highpass');break;
+    default:noiseSfx(.08,.03,2600,'highpass');
+  }
+}
+
 // ---------- Orders ----------
 function combatUnits(){return G.units.filter(u=>u.team==='player'&&DEFS[u.type].dmg>0);}
-function selectUnits(list){G.selected=new Set(list.map(u=>u.id));updateHUD();}
+function selectUnits(list){G.selected=new Set(list.map(u=>u.id));updateHUD();if(list.length)selectSound(list.find(u=>u.team==='player')||list[0]);}
 function orderMove(units,x,y,attackMove=true,target=null){
   const deployedGI=units.filter(u=>u.type==='gi'&&u.deployed);
   if(deployedGI.length&&target){
@@ -558,6 +667,7 @@ function orderMove(units,x,y,attackMove=true,target=null){
   }else if(deployedGI.length&&units.some(u=>u.team==='player'))
     eva(`🪖 ${deployedGI.length} 名步兵佈署中，需先「解除佈署」才能移動`,true);
   units=units.filter(u=>!(u.type==='gi'&&u.deployed));
+  if(units.length&&units[0].team==='player')ackSound(units[0]);
   units.forEach((u,i)=>{
     if(u.type==='harvester')return;
     u.captureId=null;u.bridgeIdx=null;u.boardId=null;
@@ -801,7 +911,7 @@ function fire(shooter,target){
     for(let i=0;i<14;i++)G.particles.push({x:shooter.x+(target.x-shooter.x)*i/14,y:shooter.y-14+(target.y-shooter.y)*i/14,vx:0,vy:-12,t:0,max:.6,r:5,color:'#c77dff',kind:'spark'});
     floater(target.x,target.y-40,'🔮 被控制！','#e0aaff');
     if(shooter.team==='player')eva(`🔮 尤里控制了敵軍「${dispName(target)}」，可全地圖操控！`);
-    beep(220,.35,'sine',.06,660);
+    beep(220,.4,'sine',.06,760);beep(440,.4,'sine',.03,520);
     return;
   }
   // terrorist / IFV car bomb
@@ -840,7 +950,7 @@ function fire(shooter,target){
     color:shooter.type==='prism'?'#7df9ff':shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')?'#ffe45e':null,
     chain:shooter.type==='tesla'||(shooter.type==='ifv'&&shooter.passengerType==='tesla')});
   burst(sx,sy,isShell?7:2,'#ffd75e',70);
-  beep(isShell?110:rand(900,1300),isShell?.22:.05,isShell?'sawtooth':'square',isShell?.07:.018,isShell?-60:-500);
+  fireSound(shooter);
 }
 // ---------- Pathfinding (grid A* around buildings) ----------
 const CELL=50,COLS=Math.ceil(W/CELL),ROWS=Math.ceil(H/CELL);
@@ -1401,27 +1511,100 @@ function drawUnit(u){
     drawTree({x:0,y:6,s:1.25,seed:u.id});
   }else if(['tank','mcv','harvester','ifv','prism','mirage','apoc'].includes(u.type)){
     ctx.save();ctx.rotate(u.angle);
-    const L=u.type==='mcv'?72:u.type==='harvester'?64:u.type==='apoc'?68:58,Wd=u.type==='mcv'?44:u.type==='apoc'?46:40;
-    // tracks
-    ctx.fillStyle='#1c1c1c';rr(ctx,-L/2,-Wd/2,L,11,5);ctx.fill();rr(ctx,-L/2,Wd/2-11,L,11,5);ctx.fill();
-    ctx.fillStyle='#565656';
-    for(let i=0;i<8;i++){ctx.fillRect(-L/2+4+i*(L-8)/8,-Wd/2+2,5,7);ctx.fillRect(-L/2+4+i*(L-8)/8,Wd/2-9,5,7);}
-    ctx.fillStyle='#333';
-    for(const wx of[-L/2+11,0,L/2-11]){ctx.beginPath();ctx.arc(wx,-Wd/2+5.5,4.4,0,7);ctx.arc(wx,Wd/2-5.5,4.4,0,7);ctx.fill();}
-    ctx.fillStyle=flash?'#fff':col.dark;rr(ctx,-L/2+3,-Wd/2+6,L-6,Wd-12,6);ctx.fill();
-    ctx.fillStyle=flash?'#fff':col.main;rr(ctx,-L/2+7,-Wd/2+9,L-14,Wd-18,5);ctx.fill();
+    const sovietTank=u.type==='tank'&&u.faction==='soviet';
+    const L=u.type==='mcv'?72:u.type==='harvester'?64:u.type==='apoc'?74:u.type==='prism'?64:sovietTank?62:u.type==='ifv'?56:58,
+          Wd=u.type==='mcv'?44:u.type==='apoc'?50:sovietTank?44:u.type==='prism'?38:u.type==='ifv'?36:40;
+    const hull=u.type==='prism'?['#5a7d99','#cfe6f5']:u.type==='mirage'?['#2f4a26','#4d7038']:
+      u.type==='apoc'?['#4a1410','#7c241a']:sovietTank?['#5c3a22','#8a5a30']:
+      u.type==='tank'?['#33506e','#4f7ba8']:u.type==='ifv'?['#4a5a3a','#71855a']:[col.dark,col.main];
+    if(u.type==='ifv'){
+      // wheeled: 6 wheels, no tracks
+      ctx.fillStyle='#161616';
+      for(const wx of[-20,0,20])for(const wy of[-Wd/2+3,Wd/2-3]){
+        ctx.beginPath();ctx.arc(wx,wy,7.5,0,7);ctx.fill();
+        ctx.fillStyle='#8a8a8a';ctx.beginPath();ctx.arc(wx,wy,3,0,7);ctx.fill();ctx.fillStyle='#161616';
+      }
+    }else{
+      ctx.fillStyle='#1c1c1c';rr(ctx,-L/2,-Wd/2,L,11,5);ctx.fill();rr(ctx,-L/2,Wd/2-11,L,11,5);ctx.fill();
+      ctx.fillStyle='#565656';
+      for(let i=0;i<8;i++){ctx.fillRect(-L/2+4+i*(L-8)/8,-Wd/2+2,5,7);ctx.fillRect(-L/2+4+i*(L-8)/8,Wd/2-9,5,7);}
+      ctx.fillStyle='#333';
+      for(const wx of[-L/2+11,0,L/2-11]){ctx.beginPath();ctx.arc(wx,-Wd/2+5.5,4.4,0,7);ctx.arc(wx,Wd/2-5.5,4.4,0,7);ctx.fill();}
+    }
+    ctx.fillStyle=flash?'#fff':hull[0];rr(ctx,-L/2+3,-Wd/2+6,L-6,Wd-12,6);ctx.fill();
+    ctx.fillStyle=flash?'#fff':hull[1];rr(ctx,-L/2+7,-Wd/2+9,L-14,Wd-18,5);ctx.fill();
+    // team stripe
+    ctx.fillStyle=col.main;ctx.fillRect(-L/2+7,-3,L-14,6);
+    if(u.type==='prism'){ // sleek side fins
+      ctx.fillStyle=flash?'#fff':'#8fc6e8';
+      ctx.beginPath();ctx.moveTo(-L/2+4,-Wd/2+8);ctx.lineTo(-L/2-6,-Wd/2-2);ctx.lineTo(-L/2+16,-Wd/2+8);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-L/2+4,Wd/2-8);ctx.lineTo(-L/2-6,Wd/2+2);ctx.lineTo(-L/2+16,Wd/2-8);ctx.closePath();ctx.fill();
+    }
+    if(sovietTank){ // side skirts
+      ctx.fillStyle=flash?'#fff':'#6d4525';
+      rr(ctx,-L/2+2,-Wd/2-2,L-4,7,3);ctx.fill();rr(ctx,-L/2+2,Wd/2-5,L-4,7,3);ctx.fill();
+    }
     if(['tank','prism','mirage','apoc','ifv'].includes(u.type)){
       ctx.save();ctx.rotate(u.turret-u.angle);
-      ctx.fillStyle='#161616';ctx.fillRect(10,-3.5,42,7);
-      ctx.fillStyle='#3d3d3d';ctx.fillRect(44,-5,9,10);
-      ctx.fillStyle=flash?'#fff':col.dark;rr(ctx,-16,-14,32,28,9);ctx.fill();
-      ctx.fillStyle=flash?'#fff':col.main;rr(ctx,-13,-11,26,22,7);ctx.fill();
-      ctx.fillStyle=flash?'#fff':col.light;ctx.beginPath();ctx.arc(-5,-5,6,0,7);ctx.fill();
-      ctx.fillStyle='#22384a';ctx.beginPath();ctx.arc(3,6,4.5,0,7);ctx.fill();
-      ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,8);ctx.lineTo(-20,14);ctx.stroke();
-      ctx.fillStyle='#ffd75e';ctx.font='900 11px sans-serif';ctx.textAlign='center';
-      ctx.fillText(u.type==='prism'?'🔆':u.type==='apoc'?'☄️':u.type==='ifv'?(u.passengerType?DEFS[u.passengerType].icon:'🚐'):'★',-4,4);
-      if(u.type==='ifv'&&u.passengerType==='engineer'){ctx.fillStyle='#57ff7a';ctx.font='900 15px sans-serif';ctx.fillText('✚',-4,-20);}
+      ctx.textAlign='center';
+      if(u.type==='prism'){
+        // no cannon: pedestal + big glowing prism crystal
+        ctx.fillStyle=flash?'#fff':'#3d5a73';rr(ctx,-17,-15,34,30,8);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#7fa8c9';rr(ctx,-13,-11,26,22,6);ctx.fill();
+        const pulse=.75+.25*Math.sin(G.t*5+u.id);
+        ctx.save();ctx.shadowColor='#57c8ff';ctx.shadowBlur=16*pulse;
+        const grad=ctx.createLinearGradient(-14,-14,16,14);
+        grad.addColorStop(0,'#eaf9ff');grad.addColorStop(.5,'#57c8ff');grad.addColorStop(1,'#1668b8');
+        ctx.fillStyle=flash?'#fff':grad;
+        ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(2,-14);ctx.lineTo(-13,-7);ctx.lineTo(-13,7);ctx.lineTo(2,14);ctx.closePath();ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;
+        ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-13,0);ctx.moveTo(2,-14);ctx.lineTo(2,14);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(2,0,3.4*pulse+1.4,0,7);ctx.fill();
+      }else if(u.type==='apoc'){
+        // twin cannons + missile pods
+        ctx.fillStyle='#161616';
+        ctx.fillRect(12,-11,44,7);ctx.fillRect(12,4,44,7);
+        ctx.fillStyle='#3d3d3d';ctx.fillRect(50,-12.5,9,10);ctx.fillRect(50,2.5,9,10);
+        ctx.fillStyle=flash?'#fff':'#33100c';rr(ctx,-19,-17,38,34,7);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#5c1d14';rr(ctx,-15,-13,30,26,6);ctx.fill();
+        ctx.fillStyle='#2b2b2b';rr(ctx,-16,-24,24,9,3);ctx.fill();rr(ctx,-16,15,24,9,3);ctx.fill();
+        ctx.fillStyle='#c62f1d';
+        for(const px of[-11,-3,5]){ctx.beginPath();ctx.arc(px,-19.5,2.6,0,7);ctx.arc(px,19.5,2.6,0,7);ctx.fill();}
+        ctx.fillStyle='#ffd75e';ctx.font='900 14px sans-serif';ctx.fillText('★',-3,5);
+      }else if(u.type==='mirage'){
+        ctx.fillStyle='#161616';ctx.fillRect(9,-3,30,6);
+        ctx.fillStyle=flash?'#fff':'#243d1d';rr(ctx,-15,-13,30,26,9);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#3d6030';rr(ctx,-12,-10,24,20,7);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#55803f';
+        for(const [lx,ly,lr] of [[-10,-8,7],[2,-11,6],[-4,9,7],[8,6,5],[-13,3,6]]){
+          ctx.beginPath();ctx.arc(lx,ly,lr,0,7);ctx.fill();}
+        ctx.fillStyle='#ffd75e';ctx.font='900 11px sans-serif';ctx.fillText('★',-3,4);
+      }else if(u.type==='ifv'){
+        ctx.fillStyle='#161616';ctx.fillRect(8,-2.5,26,5);
+        ctx.fillStyle=flash?'#fff':'#39462a';rr(ctx,-13,-11,26,22,7);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#5c7046';rr(ctx,-10,-8,20,16,5);ctx.fill();
+        ctx.font='15px sans-serif';
+        ctx.fillText(u.passengerType?DEFS[u.passengerType].icon:'🚐',-2,5);
+        if(u.passengerType==='engineer'){ctx.fillStyle='#57ff7a';ctx.font='900 15px sans-serif';ctx.fillText('✚',-2,-17);}
+      }else if(sovietTank){
+        // Rhino: long thick barrel, boxy turret, red star
+        ctx.fillStyle='#161616';ctx.fillRect(10,-4.5,50,9);
+        ctx.fillStyle='#3d3d3d';ctx.fillRect(54,-6,10,12);
+        ctx.fillStyle=flash?'#fff':'#4a2e18';rr(ctx,-18,-15,36,30,4);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#75502c';rr(ctx,-14,-11,28,22,3);ctx.fill();
+        ctx.fillStyle='#c62f1d';ctx.font='900 15px sans-serif';ctx.fillText('★',-4,5);
+        ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,9);ctx.lineTo(-23,16);ctx.stroke();
+      }else{
+        // Grizzly: medium barrel, rounded turret
+        ctx.fillStyle='#161616';ctx.fillRect(10,-3.5,38,7);
+        ctx.fillStyle='#3d3d3d';ctx.fillRect(42,-5,8,10);
+        ctx.fillStyle=flash?'#fff':'#2a4258';rr(ctx,-16,-14,32,28,10);ctx.fill();
+        ctx.fillStyle=flash?'#fff':'#46698c';rr(ctx,-13,-11,26,22,8);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(-6,-5,6,0,7);ctx.fill();
+        ctx.fillStyle='#ffd75e';ctx.font='900 12px sans-serif';ctx.fillText('★',-4,4);
+        ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,8);ctx.lineTo(-20,14);ctx.stroke();
+      }
       ctx.restore();
     }else if(u.type==='mcv'){
       ctx.fillStyle='#d8d2c2';rr(ctx,-26,-14,42,28,5);ctx.fill();
